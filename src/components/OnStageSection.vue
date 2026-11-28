@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { ArrowRight, Play, X } from 'lucide-vue-next'
+import { navigateApp } from '../composables/useAppRouter'
 import {
   ON_STAGE_CLIPS,
   ON_STAGE_SECTION,
@@ -26,9 +27,25 @@ function hasVideoSrc(item: StageClipItem): item is StageClipItem & { videoSrc: s
   return typeof item.videoSrc === 'string' && item.videoSrc.trim().length > 0
 }
 
+function isLinkCard(item: StageClipItem): item is StageClipItem & { targetHref: string } {
+  return (
+    !hasVideoSrc(item) &&
+    typeof item.targetHref === 'string' &&
+    item.targetHref.trim().length > 0
+  )
+}
+
 function buildCardAriaLabel(item: StageClipItem): string {
   const prefix = item.eventName?.trim() ? `${item.eventName.trim()}: ` : ''
+  if (isLinkCard(item)) {
+    const dest = item.targetLabel?.trim()
+    return dest ? `${prefix}${item.title} · Mở ${dest}` : `${prefix}${item.title}`
+  }
   return `${prefix}${item.title} · ${ON_STAGE_SECTION.openModalLabel}`
+}
+
+function handleLinkCardClick(href: string, event: MouseEvent) {
+  void navigateApp(href, event)
 }
 
 async function openClipModal(clip: StageClipItem, event: MouseEvent) {
@@ -139,7 +156,45 @@ onBeforeUnmount(() => {
               class="on-stage__item"
               role="listitem"
             >
+              <a
+                v-if="isLinkCard(clip)"
+                class="stage-card stage-card--link"
+                :href="clip.targetHref"
+                :data-clip-id="clip.id"
+                :aria-label="buildCardAriaLabel(clip)"
+                @click="handleLinkCardClick(clip.targetHref, $event)"
+              >
+                <img
+                  class="stage-card__img"
+                  :src="clip.coverSrc"
+                  :alt="clip.coverAlt"
+                  :width="clip.coverWidth"
+                  :height="clip.coverHeight"
+                  :style="{ objectPosition: clip.coverObjectPosition ?? '50% 20%' }"
+                  loading="lazy"
+                  decoding="async"
+                />
+
+                <span v-if="clip.isPlaceholder" class="stage-card__badge">
+                  {{ ON_STAGE_SECTION.placeholderBadge }}
+                </span>
+
+                <span class="stage-card__play" aria-hidden="true">
+                  <ArrowRight class="stage-card__arrow-icon" :size="16" :stroke-width="2.1" />
+                </span>
+
+                <div class="stage-card__scrim" aria-hidden="true"></div>
+
+                <span class="stage-card__caption">
+                  <span v-if="clip.eventName?.trim()" class="stage-card__event">
+                    {{ clip.eventName }}
+                  </span>
+                  <span class="stage-card__clip-title">{{ clip.title }}</span>
+                </span>
+              </a>
+
               <button
+                v-else
                 type="button"
                 class="stage-card"
                 :data-clip-id="clip.id"
@@ -344,7 +399,7 @@ onBeforeUnmount(() => {
 }
 
 .on-stage__item {
-  flex: 0 0 clamp(11.5rem, 53vw, 13.5rem);
+  flex: 0 0 clamp(12.25rem, 62vw, 14rem);
   scroll-snap-align: start;
   min-width: 0;
 }
@@ -362,6 +417,7 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-card);
   color: var(--color-stage-ink);
   text-align: left;
+  text-decoration: none;
   font: inherit;
   cursor: pointer;
   transition:
@@ -422,13 +478,17 @@ onBeforeUnmount(() => {
   transform: translateX(1px);
 }
 
+.stage-card__arrow-icon {
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
 .stage-card__scrim {
   position: absolute;
-  inset: 46% 0 0 0;
+  inset: 38% 0 0 0;
   background: linear-gradient(
     to top,
     var(--color-stage-scrim-strong) 0%,
-    var(--color-stage-scrim-mid) 56%,
+    var(--color-stage-scrim-mid) 60%,
     transparent 100%
   );
   pointer-events: none;
@@ -439,7 +499,7 @@ onBeforeUnmount(() => {
   inset-inline: 0;
   bottom: 0;
   z-index: var(--z-raised);
-  padding: var(--space-md);
+  padding: var(--space-sm) var(--space-sm) var(--space-md);
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
@@ -454,18 +514,17 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
   line-height: 1.35;
   color: var(--color-stage-meta);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .stage-card__clip-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1rem, 0.25vw + 0.95rem, 1.125rem);
+  font-size: clamp(0.9375rem, 0.35vw + 0.86rem, 1.125rem);
   font-weight: 500;
-  line-height: 1.28;
+  line-height: 1.32;
   color: var(--color-stage-ink);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   min-width: 0;
 }
 
@@ -482,6 +541,10 @@ onBeforeUnmount(() => {
   .stage-card:hover:not(:disabled) .stage-card__play {
     background: var(--color-accent-hover);
     transform: scale(1.06);
+  }
+
+  .stage-card:hover:not(:disabled) .stage-card__arrow-icon {
+    transform: translateX(2px);
   }
 }
 
@@ -695,6 +758,10 @@ onBeforeUnmount(() => {
 
   .on-stage__item {
     flex: 0 0 clamp(13rem, 15.6vw, 14.5rem);
+  }
+
+  .stage-card__caption {
+    padding: var(--space-md);
   }
 }
 </style>

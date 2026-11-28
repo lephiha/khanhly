@@ -4,6 +4,7 @@ import SiteFooter from './components/SiteFooter.vue'
 import HomeView from './components/HomeView.vue'
 import InspireWellnessLibraryView from './components/InspireWellnessLibraryView.vue'
 import InspireWellnessDetailView from './components/InspireWellnessDetailView.vue'
+import InspireWealthView from './components/InspireWealthView.vue'
 import { useAppRouter } from './composables/useAppRouter'
 
 const { currentRoute } = useAppRouter()
@@ -18,6 +19,7 @@ const { currentRoute } = useAppRouter()
     v-else-if="currentRoute.name === 'inspire-wellness-detail'"
     :slug="currentRoute.slug"
   />
+  <InspireWealthView v-else-if="currentRoute.name === 'inspire-wealth'" />
   <HomeView v-else />
 
   <SiteFooter />

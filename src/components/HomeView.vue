@@ -7,6 +7,7 @@ import TalksSection from './TalksSection.vue'
 import FeaturedEventsSection from './FeaturedEventsSection.vue'
 import MediaNetworkSection from './MediaNetworkSection.vue'
 import ContactSection from './ContactSection.vue'
+import InspireWellnessPromoModal from './InspireWellnessPromoModal.vue'
 import { useHeroVideoHandoff } from '../composables/useHeroVideoHandoff'
 
 const mainRef = ref<HTMLElement | null>(null)
@@ -22,6 +23,7 @@ useHeroVideoHandoff(mainRef)
     <FeaturedEventsSection />
     <MediaNetworkSection />
     <ContactSection />
+    <InspireWellnessPromoModal />
   </main>
 </template>
 

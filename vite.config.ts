@@ -51,7 +51,7 @@ function inspireWellnessStaticPagesPlugin(): Plugin {
         'utf-8'
       )
 
-      // 2. Cả 7 trang chi tiết: /inspire-wellness/<slug>/index.html
+      // 2. Tất cả các trang chi tiết: /inspire-wellness/<slug>/index.html
       for (const ep of INSPIRE_WELLNESS_ROUTE_META) {
         const epDir = path.join(libraryDir, ep.slug)
         fs.mkdirSync(epDir, { recursive: true })
@@ -65,6 +65,19 @@ function inspireWellnessStaticPagesPlugin(): Plugin {
           'utf-8'
         )
       }
+
+      // 3. Trang Inspire Wealth: /inspire-wealth/index.html
+      const wealthDir = path.join(outDir, 'inspire-wealth')
+      fs.mkdirSync(wealthDir, { recursive: true })
+      fs.writeFileSync(
+        path.join(wealthDir, 'index.html'),
+        buildRouteHtml(
+          baseHtml,
+          'Inspire Wealth — Nguyễn Khánh Ly',
+          'Cơ hội khởi nghiệp trong lĩnh vực sức khỏe cùng Nguyễn Khánh Ly — FitX và Nắng Wellness.'
+        ),
+        'utf-8'
+      )
     },
   }
 }
@@ -73,4 +86,9 @@ function inspireWellnessStaticPagesPlugin(): Plugin {
 export default defineConfig({
   base: '/',
   plugins: [vue(), inspireWellnessStaticPagesPlugin()],
+  preview: {
+    headers: {
+      'Cache-Control': 'no-store',
+    },
+  },
 })

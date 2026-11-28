@@ -8,7 +8,7 @@ import {
   findInspireWellnessEpisodeBySlug,
 } from '../config/inspireWellness'
 import { navigateApp } from '../composables/useAppRouter'
-import InspireWellnessCompanionSection from './InspireWellnessCompanionSection.vue'
+import InspireWellnessHealthContent from './InspireWellnessHealthContent.vue'
 
 const props = defineProps<{
   slug: string
@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
             </a>
           </div>
 
-          <!-- Cột nội dung chính: Tiêu đề riêng của tập + Phần giới thiệu dùng chung “Đồng hành cùng Khánh Ly” -->
+          <!-- Cột nội dung chính: Tiêu đề riêng của tập + Bài viết dùng chung cho tất cả các tập -->
           <div class="detail-grid__main">
             <header class="detail-grid__header">
               <span class="detail-grid__eyebrow">{{ INSPIRE_WELLNESS_PAGE_COPY.heading }}</span>
@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
               </h1>
             </header>
 
-            <InspireWellnessCompanionSection />
+            <InspireWellnessHealthContent />
           </div>
         </article>
 
@@ -165,9 +165,10 @@ onBeforeUnmount(() => {
   min-height: calc(100svh - var(--header-height));
 }
 
-/* Mobile (< 56rem): không chừa khoảng trống phía trên để khung video nằm sát ngay dưới thanh header */
+/* Mobile (< 56rem): không chừa khoảng trống phía trên để khung video nằm sát ngay dưới thanh header;
+   chừa padding đáy vừa phải để lời nhắn cuối luôn hiện trọn dưới khung video ghim ngay cả khi cuộn tới đáy trang */
 .wellness-detail__section {
-  padding-block: 0 clamp(3.5rem, 6.5vw, 5rem);
+  padding-block: 0 var(--space-lg);
 }
 
 .wellness-detail__inner {

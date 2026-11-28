@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Menu, X } from 'lucide-vue-next'
 import brandLogo from '../assets/images/logo.png'
 import { NAV_DESTINATIONS, SITE_BRAND, type NavDestination } from '../config/siteContent'
-import { navigateToContact } from '../composables/useContactNavigation'
 import {
   navigateApp,
   scrollCurrentPageToTop,
@@ -14,8 +13,6 @@ const { currentRoute } = useAppRouter()
 
 const isMobileMenuOpen = ref(false)
 const headerRef = ref<HTMLElement | null>(null)
-const activeHomeAnchor = ref<string>('#hero')
-let sectionObserver: IntersectionObserver | null = null
 
 function toggleMobileMenu() {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
@@ -25,26 +22,25 @@ function closeMobileMenu() {
   isMobileMenuOpen.value = false
 }
 
-function extractHashFromHref(href: string): string | null {
-  const hashIdx = href.indexOf('#')
-  return hashIdx >= 0 ? href.slice(hashIdx) : null
-}
-
 function isNavItemActive(item: NavDestination): boolean {
+  if (currentRoute.value.name === 'home') {
+    return item.id === 'about'
+  }
   if (
     currentRoute.value.name === 'inspire-wellness-library' ||
     currentRoute.value.name === 'inspire-wellness-detail'
   ) {
-    return item.id === 'video-series'
+    return item.id === 'inspire-wellness'
   }
-  const itemHash = extractHashFromHref(item.href)
-  return Boolean(itemHash && activeHomeAnchor.value === itemHash)
+  if (currentRoute.value.name === 'inspire-wealth') {
+    return item.id === 'inspire-wealth'
+  }
+  return false
 }
 
 function handleBrandClick(event: MouseEvent) {
   closeMobileMenu()
   if (currentRoute.value.name === 'home') {
-    activeHomeAnchor.value = '#hero'
     scrollCurrentPageToTop(event)
     return
   }
@@ -53,58 +49,11 @@ function handleBrandClick(event: MouseEvent) {
 
 async function handleNavLinkClick(item: NavDestination, event: MouseEvent) {
   closeMobileMenu()
-
-  if (item.href.startsWith('/inspire-wellness')) {
-    await navigateApp(item.href, event)
-    return
-  }
-
-  const itemHash = extractHashFromHref(item.href)
-  if (currentRoute.value.name === 'home') {
-    if (itemHash) {
-      activeHomeAnchor.value = itemHash
-    }
-    if (itemHash === '#lien-he') {
-      navigateToContact(undefined, event)
-      return
-    }
-    await navigateApp(item.href, event)
-    return
-  }
-
-  // Đang ở trang Inspire Wellness -> chuyển về Home và cuộn tới đúng mục
-  if (itemHash === '#lien-he') {
-    await navigateApp('/#lien-he', event)
-    navigateToContact(undefined)
+  if (item.id === 'about' && currentRoute.value.name === 'home') {
+    scrollCurrentPageToTop(event)
     return
   }
   await navigateApp(item.href, event)
-}
-
-function setupHomeSectionObserver() {
-  sectionObserver?.disconnect()
-  sectionObserver = null
-
-  if (currentRoute.value.name !== 'home') return
-
-  sectionObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          activeHomeAnchor.value = `#${entry.target.id}`
-        }
-      }
-    },
-    { rootMargin: '-28% 0px -55% 0px', threshold: 0 }
-  )
-
-  for (const item of NAV_DESTINATIONS) {
-    const itemHash = extractHashFromHref(item.href)
-    if (itemHash && itemHash.length > 1) {
-      const el = document.getElementById(itemHash.slice(1))
-      if (el) sectionObserver.observe(el)
-    }
-  }
 }
 
 function onDocumentPointerDown(event: PointerEvent) {
@@ -122,23 +71,19 @@ function onDocumentKeyDown(event: KeyboardEvent) {
 
 watch(
   () => currentRoute.value.name,
-  async () => {
+  () => {
     closeMobileMenu()
-    await nextTick()
-    setupHomeSectionObserver()
   }
 )
 
 onMounted(() => {
   document.addEventListener('pointerdown', onDocumentPointerDown)
   document.addEventListener('keydown', onDocumentKeyDown)
-  setupHomeSectionObserver()
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocumentPointerDown)
   document.removeEventListener('keydown', onDocumentKeyDown)
-  sectionObserver?.disconnect()
 })
 </script>
 
@@ -169,7 +114,7 @@ onBeforeUnmount(() => {
               class="site-header__link"
               :class="{ 'is-active': isNavItemActive(item) }"
               :href="item.href"
-              :aria-current="isNavItemActive(item) && item.id === 'video-series' ? 'page' : undefined"
+              :aria-current="isNavItemActive(item) ? 'page' : undefined"
               @click="handleNavLinkClick(item, $event)"
             >
               <span
@@ -209,7 +154,7 @@ onBeforeUnmount(() => {
           <a
             class="site-header__mobile-link"
             :href="item.href"
-            :aria-current="isNavItemActive(item) && item.id === 'video-series' ? 'page' : undefined"
+            :aria-current="isNavItemActive(item) ? 'page' : undefined"
             @click="handleNavLinkClick(item, $event)"
           >
             <span

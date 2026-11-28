@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight, Play } from 'lucide-vue-next'
 import { VIDEO_SERIES, VIDEO_SERIES_SECTION, type VideoSeriesItem } from '../config/siteContent'
+import { navigateApp } from '../composables/useAppRouter'
 
 interface RenderedSlide {
   key: string
@@ -328,10 +329,12 @@ function onTouchEnd() {
   }
 }
 
-function onCardClick(event: MouseEvent) {
+function onCardClick(detailPath: string, event: MouseEvent) {
   if (performance.now() < suppressClickUntil) {
     event.preventDefault()
+    return
   }
+  void navigateApp(detailPath, event)
 }
 
 function onVisibilityChange() {
@@ -451,9 +454,7 @@ onBeforeUnmount(() => {
               >
                 <a
                   class="series-card"
-                  :href="slide.item.reelUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  :href="slide.item.detailPath"
                   :tabindex="slide.isClone ? -1 : undefined"
                   :data-reel-id="slide.item.reelId"
                   :aria-label="
@@ -462,7 +463,7 @@ onBeforeUnmount(() => {
                       : `${slide.item.title} · ${VIDEO_SERIES_SECTION.readyActionLabel}`
                   "
                   @focus="!slide.isClone && onRealCardFocus(slide.logicalIndex)"
-                  @click="onCardClick"
+                  @click="onCardClick(slide.item.detailPath, $event)"
                 >
                   <img
                     v-if="hasCover(slide.item)"

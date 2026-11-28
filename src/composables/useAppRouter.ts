@@ -3,17 +3,22 @@ import {
   INSPIRE_WELLNESS_BASE_PATH,
   findInspireWellnessEpisodeBySlug,
 } from '../config/inspireWellness'
+import { INSPIRE_WEALTH_BASE_PATH } from '../config/inspireWealth'
 import { syncContactIntentFromLocation } from './useContactNavigation'
 
 export type AppRoute =
   | { name: 'home' }
   | { name: 'inspire-wellness-library' }
   | { name: 'inspire-wellness-detail'; slug: string }
+  | { name: 'inspire-wealth' }
 
 function parsePathname(pathname: string): AppRoute {
   const clean = pathname.replace(/\/+$/, '') || '/'
   if (clean === '/') {
     return { name: 'home' }
+  }
+  if (clean === '/inspire-wealth') {
+    return { name: 'inspire-wealth' }
   }
   if (clean === '/inspire-wellness') {
     return { name: 'inspire-wellness-library' }
@@ -32,6 +37,10 @@ function updateDocumentTitleForRoute(route: AppRoute) {
   if (typeof document === 'undefined') return
   if (route.name === 'home') {
     document.title = 'Nguyễn Khánh Ly'
+    return
+  }
+  if (route.name === 'inspire-wealth') {
+    document.title = 'Inspire Wealth — Nguyễn Khánh Ly'
     return
   }
   if (route.name === 'inspire-wellness-library') {
@@ -94,9 +103,11 @@ export async function navigateApp(href: string, event?: MouseEvent): Promise<voi
   const normalizedPathname =
     nextRoute.name === 'home'
       ? '/'
-      : nextRoute.name === 'inspire-wellness-library'
-        ? INSPIRE_WELLNESS_BASE_PATH
-        : `${INSPIRE_WELLNESS_BASE_PATH}${nextRoute.slug}/`
+      : nextRoute.name === 'inspire-wealth'
+        ? INSPIRE_WEALTH_BASE_PATH
+        : nextRoute.name === 'inspire-wellness-library'
+          ? INSPIRE_WELLNESS_BASE_PATH
+          : `${INSPIRE_WELLNESS_BASE_PATH}${nextRoute.slug}/`
 
   const nextFullUrl = `${normalizedPathname}${targetHash}`
   const currentFullUrl = `${window.location.pathname}${window.location.hash}`

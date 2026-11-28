@@ -1,3 +1,4 @@
+import reelCover1680406016851672 from '../assets/images/reels/1680406016851672.jpg'
 import reelCover2383579015791551 from '../assets/images/reels/2383579015791551.jpg'
 import reelCover1818842979364024 from '../assets/images/reels/1818842979364024.jpg'
 import reelCover2377447369675924 from '../assets/images/reels/2377447369675924.jpg'
@@ -39,6 +40,7 @@ export interface InspireWellnessEpisode extends InspireWellnessRouteMeta {
  * Bảng ánh xạ ảnh bìa cục bộ theo mã `reelId`.
  */
 export const REEL_COVER_BY_ID: Readonly<Record<string, string>> = {
+  '1680406016851672': reelCover1680406016851672,
   '2383579015791551': reelCover2383579015791551,
   '1818842979364024': reelCover1818842979364024,
   '2377447369675924': reelCover2377447369675924,

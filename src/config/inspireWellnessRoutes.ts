@@ -1,5 +1,7 @@
 export const INSPIRE_WELLNESS_BASE_PATH = '/inspire-wellness/'
 
+export type InspireWellnessCategory = 'health' | 'startup'
+
 export interface RelatedCarePackage {
   /** Tên gói chăm sóc sức khỏe từ Nắng Wellness */
   name: string
@@ -16,6 +18,8 @@ export interface InspireWellnessBatchEntry {
   reelId?: string
   /** Đường dẫn định danh của tập (ví dụ: `'that-bai-chua-phai-la-thu-te-nhat'`) */
   slug: string
+  /** Nhóm nội dung của tập: `'health'` (sức khỏe & dinh dưỡng, mặc định) hoặc `'startup'` (khởi nghiệp) */
+  category?: InspireWellnessCategory
   /** Tiêu đề video dùng chung trên Trang chủ, trang thư viện và trang chi tiết */
   title: string
   /** Alt text mô tả ảnh bìa dọc 9:16 */
@@ -32,6 +36,7 @@ export interface InspireWellnessBatchEntry {
 export interface InspireWellnessRouteMeta {
   reelId: string
   slug: string
+  category: InspireWellnessCategory
   detailPath: string
   title: string
   reelUrl: string
@@ -102,6 +107,7 @@ export function dedupeInspireWellnessBatches(
       result.push({
         reelId: resolvedId,
         slug: finalSlug,
+        category: entry.category ?? 'health',
         detailPath: buildInspireWellnessDetailPath(finalSlug),
         title: entry.title.trim(),
         reelUrl: normalizeFacebookReelUrl(resolvedId),
@@ -124,12 +130,28 @@ export function dedupeInspireWellnessBatches(
  * File này không import ảnh tĩnh để cả trình duyệt lẫn plugin build trong `vite.config.ts` dùng chung một nguồn.
  */
 export const INSPIRE_WELLNESS_BATCHES: readonly (readonly InspireWellnessBatchEntry[])[] = [
-  // Đợt 2 (mới nhất): hiển thị đầu tiên theo thứ tự 1 → 2
+  // Đợt 3 (mới nhất): đứng đầu toàn bộ danh sách Inspire Wellness
+  [
+    {
+      reelId: '1680406016851672',
+      reelUrl: 'https://www.facebook.com/reel/1680406016851672/',
+      slug: 'top-3-loai-thuc-pham-tuong-healthy-nhung-lai-tang-can-vu-vu',
+      category: 'health',
+      title: 'Top 3 loại thực phẩm tưởng healthy nhưng lại tăng cân vù vù',
+      coverAlt:
+        'Bìa Reel Inspire Tips – Điều cơ thể chưa nói: Top 3 loại thực phẩm tưởng healthy nhưng lại tăng cân vù vù',
+      coverWidth: 720,
+      coverHeight: 1280,
+    },
+  ],
+
+  // Đợt 2: giữ nguyên thứ tự tương đối 1 → 2
   [
     {
       reelId: '2383579015791551',
       reelUrl: 'https://www.facebook.com/reel/2383579015791551/',
       slug: 'that-bai-chua-phai-la-thu-te-nhat',
+      category: 'startup',
       title: 'Thất bại chưa phải là thứ tệ nhất',
       coverAlt: 'Bìa Reel Inspire Talk – Mật mã kinh doanh: Thất bại không định nghĩa bạn',
       coverWidth: 1080,
@@ -139,6 +161,7 @@ export const INSPIRE_WELLNESS_BATCHES: readonly (readonly InspireWellnessBatchEn
       reelId: '1818842979364024',
       reelUrl: 'https://www.facebook.com/reel/1818842979364024/',
       slug: 'khong-beo-co-nghia-la-khoe',
+      category: 'health',
       title: 'Không béo có nghĩa là khỏe?',
       coverAlt:
         'Bìa Reel Inspire Talk – Điều cơ thể chưa nói: Bạn không béo nhưng bạn có thực sự khỏe?',

@@ -3,6 +3,7 @@ import stagePlaceholder02 from '../assets/images/stage-placeholder-02.jpg'
 import stagePlaceholder03 from '../assets/images/stage-placeholder-03.jpg'
 import stagePlaceholder04 from '../assets/images/stage-placeholder-04.jpg'
 import talksCoVanKhoiNghiep from '../assets/images/talks-co-van-khoi-nghiep.jpg'
+import talksDinhDuongSucKhoe from '../assets/images/talks-dinh-duong-suc-khoe.jpg'
 import talksChamSocSucKhoe from '../assets/images/talks-cham-soc-suc-khoe.jpg'
 import talksWorkshopFitx from '../assets/images/talks-workshop-fitx.jpg'
 import eventPlaceholder01 from '../assets/images/event-placeholder-01.jpg'
@@ -17,6 +18,7 @@ import {
   INSPIRE_WELLNESS_EPISODES,
   type InspireWellnessEpisode,
 } from './inspireWellness'
+import { INSPIRE_WEALTH_BASE_PATH } from './inspireWealth'
 
 export interface NavDestination {
   id: string
@@ -50,6 +52,14 @@ export interface StageClipItem {
    * - Khi gắn đường dẫn MP4: bấm thẻ mở hộp thoại và phát clip HTML `<video controls playsinline>` (chỉ tải khi mở thẻ).
    */
   videoSrc: string | null
+  /**
+   * Đường dẫn điều hướng nội bộ khi thẻ chưa có video thật (ảnh minh họa dẫn sang trang chuyên mục).
+   * - Hai thẻ dinh dưỡng dẫn sang `/inspire-wellness/`
+   * - Hai thẻ khởi nghiệp dẫn sang `/inspire-wealth/`
+   */
+  targetHref?: string | null
+  /** Tên đích hiển thị cho trợ năng (aria-label) khi thẻ là liên kết */
+  targetLabel?: string
   /** Liên kết Facebook Reel dự phòng nếu cần tham chiếu thêm */
   reelUrl?: string | null
 }
@@ -146,33 +156,23 @@ export const SITE_BRAND = {
 } as const
 
 /**
- * Menu chỉ hiển thị các mục đã có đích thực tế trên trang.
+ * Menu chính 3 tab: Về Khánh Ly (Trang chủ), Inspire Wellness (Thư viện), Inspire Wealth (Trang mới).
  */
 export const NAV_DESTINATIONS: NavDestination[] = [
   {
-    id: 'hero',
-    label: 'Trang đầu',
-    href: '/#hero',
+    id: 'about',
+    label: 'Về Khánh Ly',
+    href: '/',
   },
   {
-    id: 'video-series',
+    id: 'inspire-wellness',
     label: 'Inspire Wellness',
     href: INSPIRE_WELLNESS_BASE_PATH,
   },
   {
-    id: 'talks',
-    label: 'Talks & Workshop',
-    href: '/#talks',
-  },
-  {
-    id: 'featured-events',
-    label: 'Sự kiện',
-    href: '/#su-kien',
-  },
-  {
-    id: 'contact',
-    label: 'Liên hệ',
-    href: '/#lien-he',
+    id: 'inspire-wealth',
+    label: 'Inspire Wealth',
+    href: INSPIRE_WEALTH_BASE_PATH,
   },
 ]
 
@@ -184,7 +184,7 @@ export const HERO_CONTENT = {
 export const VIDEO_SERIES_SECTION = {
   id: 'video-series',
   heading: 'Inspire Wellness',
-  readyActionLabel: 'Mở Reel trên Facebook',
+  readyActionLabel: 'Xem chi tiết video',
   prevLabel: 'Reel trước',
   nextLabel: 'Reel tiếp theo',
   pauseLabel: 'Tạm dừng tự trượt',
@@ -230,6 +230,8 @@ export const ON_STAGE_CLIPS: StageClipItem[] = [
     coverObjectPosition: '50% 18%',
     isPlaceholder: true,
     videoSrc: null,
+    targetHref: INSPIRE_WELLNESS_BASE_PATH,
+    targetLabel: 'Inspire Wellness',
     reelUrl: null,
   },
   {
@@ -243,6 +245,8 @@ export const ON_STAGE_CLIPS: StageClipItem[] = [
     coverObjectPosition: '50% 22%',
     isPlaceholder: true,
     videoSrc: null,
+    targetHref: INSPIRE_WELLNESS_BASE_PATH,
+    targetLabel: 'Inspire Wellness',
     reelUrl: null,
   },
   {
@@ -256,6 +260,8 @@ export const ON_STAGE_CLIPS: StageClipItem[] = [
     coverObjectPosition: '50% 20%',
     isPlaceholder: true,
     videoSrc: null,
+    targetHref: INSPIRE_WEALTH_BASE_PATH,
+    targetLabel: 'Inspire Wealth',
     reelUrl: null,
   },
   {
@@ -269,6 +275,8 @@ export const ON_STAGE_CLIPS: StageClipItem[] = [
     coverObjectPosition: '50% 18%',
     isPlaceholder: true,
     videoSrc: null,
+    targetHref: INSPIRE_WEALTH_BASE_PATH,
+    targetLabel: 'Inspire Wealth',
     reelUrl: null,
   },
 ]
@@ -287,7 +295,7 @@ export const TALKS_SECTION = {
 
 /**
  * Danh sách 2 thẻ hiển thị trong mục “Talks & Workshop” trên Trang chủ:
- * 1. Dinh dưỡng & chăm sóc sức khỏe (khung ảnh tạm trong preview, chờ ảnh thật chị Ly chia sẻ/tư vấn dinh dưỡng)
+ * 1. Dinh dưỡng & chăm sóc sức khỏe (ảnh dọc chị Ly đeo micro chia sẻ tại buổi đào tạo)
  * 2. Cố vấn khởi nghiệp trong lĩnh vực sức khỏe chủ động (ảnh dọc chị Ly cầm micro chia sẻ trước phông hoa)
  */
 export const TALKS_TOPICS: TalkTopicItem[] = [
@@ -305,8 +313,12 @@ export const TALKS_TOPICS: TalkTopicItem[] = [
     ],
     ctaLabel: 'Trao đổi về dinh dưỡng',
     mediaLayout: 'portrait',
-    imageSrc: null,
-    placeholderFrameNote: 'Ảnh Khánh Ly chia sẻ và tư vấn dinh dưỡng sẽ được cập nhật',
+    imageSrc: talksDinhDuongSucKhoe,
+    imageAlt:
+      'Nguyễn Khánh Ly đeo micro chia sẻ kiến thức dinh dưỡng và chăm sóc sức khỏe tại buổi đào tạo',
+    imageWidth: 609,
+    imageHeight: 913,
+    imageObjectPosition: '48% 36%',
     isPlaceholderImage: false,
     programName: null,
     duration: null,
@@ -483,7 +495,7 @@ export const MEDIA_CHANNELS: MediaChannelItem[] = [
     id: 'facebook',
     platform: 'facebook',
     name: 'Facebook',
-    url: null,
+    url: 'https://www.facebook.com/profile.php?id=61596513240061',
     followers: null,
   },
   {
@@ -521,7 +533,12 @@ export const MEDIA_CHANNELS: MediaChannelItem[] = [
 
 export const FOOTER_CONTENT = {
   brand: 'Nguyễn Khánh Ly',
-  summary: 'Chia sẻ về sức khỏe & đồng hành cùng người khởi nghiệp',
+  summary:
+    'Chia sẻ về dinh dưỡng, chăm sóc sức khỏe chủ động và cố vấn khởi nghiệp trong lĩnh vực sức khỏe.',
+  navigationHeading: 'Điều hướng',
+  contactHeading: 'Liên hệ',
+  zaloButtonLabel: 'Nhắn Zalo',
+  phoneAriaPrefix: 'Gọi số điện thoại',
   backToTopLabel: 'Về đầu trang',
   backToTopHref: '#hero',
 } as const
