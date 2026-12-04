@@ -3,6 +3,7 @@ import path from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 import { INSPIRE_WELLNESS_ROUTE_META } from './src/config/inspireWellnessRoutes.ts'
+import { BLOG_POST_ROUTE_META } from './src/config/blogRoutes.ts'
 
 function escapeHtml(text: string): string {
   return text
@@ -39,19 +40,30 @@ function inspireWellnessStaticPagesPlugin(): Plugin {
       if (!fs.existsSync(rootIndexPath)) return
 
       const baseHtml = fs.readFileSync(rootIndexPath, 'utf-8')
-      const libraryDescription =
-        'Video ngắn từ Khánh Ly về dinh dưỡng và chăm sóc sức khỏe chủ động.'
+      const videoSeriesDescription =
+        'Video từ Khánh Ly về sức khỏe chủ động, kinh doanh và khởi nghiệp.'
+      const wellnessDescription =
+        'Tư vấn dinh dưỡng và chăm sóc sức khỏe 1:1 cùng Nguyễn Khánh Ly — các gói chăm sóc 7 ngày, 21 ngày và 90 ngày.'
 
-      // 1. Trang thư viện: /inspire-wellness/index.html
+      // 1. Trang danh sách Video Series: /video-series/index.html
+      const videoSeriesDir = path.join(outDir, 'video-series')
+      fs.mkdirSync(videoSeriesDir, { recursive: true })
+      fs.writeFileSync(
+        path.join(videoSeriesDir, 'index.html'),
+        buildRouteHtml(baseHtml, 'Video Series — Nguyễn Khánh Ly', videoSeriesDescription),
+        'utf-8'
+      )
+
+      // 2. Trang Inspire Wellness riêng: /inspire-wellness/index.html
       const libraryDir = path.join(outDir, 'inspire-wellness')
       fs.mkdirSync(libraryDir, { recursive: true })
       fs.writeFileSync(
         path.join(libraryDir, 'index.html'),
-        buildRouteHtml(baseHtml, 'Inspire Wellness — Nguyễn Khánh Ly', libraryDescription),
+        buildRouteHtml(baseHtml, 'Inspire Wellness — Nguyễn Khánh Ly', wellnessDescription),
         'utf-8'
       )
 
-      // 2. Tất cả các trang chi tiết: /inspire-wellness/<slug>/index.html
+      // 3. Giữ nguyên tất cả URL chi tiết video cũ: /inspire-wellness/<slug>/index.html
       for (const ep of INSPIRE_WELLNESS_ROUTE_META) {
         const epDir = path.join(libraryDir, ep.slug)
         fs.mkdirSync(epDir, { recursive: true })
@@ -59,8 +71,8 @@ function inspireWellnessStaticPagesPlugin(): Plugin {
           path.join(epDir, 'index.html'),
           buildRouteHtml(
             baseHtml,
-            `${ep.title} — Inspire Wellness | Nguyễn Khánh Ly`,
-            `${ep.title} — Inspire Wellness cùng Nguyễn Khánh Ly.`
+            `${ep.title} — Video Series | Nguyễn Khánh Ly`,
+            `${ep.title} — Video Series cùng Nguyễn Khánh Ly.`
           ),
           'utf-8'
         )
@@ -74,10 +86,50 @@ function inspireWellnessStaticPagesPlugin(): Plugin {
         buildRouteHtml(
           baseHtml,
           'Inspire Wealth — Nguyễn Khánh Ly',
-          'Cơ hội khởi nghiệp trong lĩnh vực sức khỏe cùng Nguyễn Khánh Ly — FitX và Nắng Wellness.'
+          'Học kinh doanh và khởi nghiệp trong lĩnh vực sức khỏe cùng Nguyễn Khánh Ly — Học kinh doanh online, FitX và Nắng Wellness.'
         ),
         'utf-8'
       )
+
+      // 4. Trang Về Khánh Ly: /ve-khanh-ly/index.html
+      const aboutDir = path.join(outDir, 've-khanh-ly')
+      fs.mkdirSync(aboutDir, { recursive: true })
+      fs.writeFileSync(
+        path.join(aboutDir, 'index.html'),
+        buildRouteHtml(
+          baseHtml,
+          'Về Khánh Ly — Nguyễn Khánh Ly',
+          'Nguyễn Khánh Ly — Doanh nhân – ThS. Dược sĩ – Cố vấn – Nhà đào tạo.'
+        ),
+        'utf-8'
+      )
+
+      // 5. Trang danh sách Blog và từng bài chi tiết: /blog/index.html & /blog/<slug>/index.html
+      const blogDir = path.join(outDir, 'blog')
+      fs.mkdirSync(blogDir, { recursive: true })
+      fs.writeFileSync(
+        path.join(blogDir, 'index.html'),
+        buildRouteHtml(
+          baseHtml,
+          'Blog — Nguyễn Khánh Ly',
+          'Bài viết chia sẻ từ Nguyễn Khánh Ly về phát triển bản thân, chăm sóc sức khỏe chủ động và hành trình khởi nghiệp.'
+        ),
+        'utf-8'
+      )
+
+      for (const post of BLOG_POST_ROUTE_META) {
+        const postDir = path.join(blogDir, post.slug)
+        fs.mkdirSync(postDir, { recursive: true })
+        fs.writeFileSync(
+          path.join(postDir, 'index.html'),
+          buildRouteHtml(
+            baseHtml,
+            `${post.title} — Blog | Nguyễn Khánh Ly`,
+            post.excerpt
+          ),
+          'utf-8'
+        )
+      }
     },
   }
 }

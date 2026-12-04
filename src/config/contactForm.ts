@@ -29,22 +29,26 @@ export function isValidContactTopic(value: string): value is ContactTopicId {
 
 export interface ComposeZaloMessageInput {
   name: string
-  email: string
+  contact: string
   topicLabel: string
   message: string
 }
 
 /**
- * Ghép họ tên, email, chủ đề và lời nhắn thành văn bản thuần để dán vào Zalo.
+ * Ghép họ tên, số điện thoại/Zalo, chủ đề và lời nhắn thành văn bản thuần để dán vào Zalo.
  * Không gắn dữ liệu người dùng vào URL.
  */
 export function buildComposedZaloMessage(input: ComposeZaloMessageInput): string {
   return [
     `Họ tên: ${input.name.trim()}`,
-    `Email: ${input.email.trim()}`,
+    `Số điện thoại / Zalo: ${input.contact.trim()}`,
     `Chủ đề: ${input.topicLabel.trim()}`,
     `Lời nhắn: ${input.message.trim()}`,
   ].join('\n')
+}
+
+export function buildPackageInquiryPrefill(packageName: string): string {
+  return `Tôi muốn tìm hiểu thêm về ${packageName.trim()}.`
 }
 
 const DEFAULT_ADDRESS = 'TT17 Văn Phú (Ngã tư Hoàng Đôn Hòa – Hà Trì), Hà Đông, Hà Nội'
@@ -113,6 +117,21 @@ export function buildGoogleMapsDirectionsUrl(
   return `https://www.google.com/maps/dir/?api=1&destination=${encodedDestination}${placeParam}`
 }
 
+export const CONTACT_MODAL_COPY = {
+  title: 'Trao đổi cùng Khánh Ly',
+  intro:
+    'Chia sẻ điều bạn đang quan tâm và để lại số điện thoại hoặc Zalo để Khánh Ly có thể liên hệ lại.',
+  closeLabel: 'Đóng hộp thoại liên hệ',
+} as const
+
+export const FLOATING_CONTACT_COPY = {
+  groupLabel: 'Liên hệ nhanh với Khánh Ly',
+  toggleOpenLabel: 'Mở phím tắt liên hệ nhanh',
+  toggleCloseLabel: 'Thu gọn phím tắt liên hệ nhanh',
+  zaloLabel: 'Nhắn Zalo',
+  callLabel: 'Gọi điện',
+} as const
+
 export const CONTACT_SECTION_COPY = {
   id: 'lien-he',
   heading: 'Kết nối với Khánh Ly',
@@ -121,8 +140,8 @@ export const CONTACT_SECTION_COPY = {
   fields: {
     nameLabel: 'Họ tên',
     namePlaceholder: '',
-    emailLabel: 'Email',
-    emailPlaceholder: '',
+    contactLabel: 'Số điện thoại hoặc Zalo',
+    contactPlaceholder: 'Ví dụ: 0907 776 855',
     topicLabel: 'Chủ đề',
     topicPlaceholder: 'Chọn chủ đề trao đổi',
     messageLabel: 'Lời nhắn',
@@ -131,12 +150,12 @@ export const CONTACT_SECTION_COPY = {
   },
   errors: {
     nameRequired: 'Vui lòng nhập họ tên của bạn.',
-    emailRequired: 'Vui lòng nhập địa chỉ email.',
-    emailInvalid: 'Email chưa đúng định dạng.',
+    contactRequired: 'Vui lòng nhập số điện thoại hoặc Zalo của bạn.',
+    contactInvalid: 'Vui lòng nhập số điện thoại hoặc tài khoản Zalo hợp lệ.',
     topicRequired: 'Vui lòng chọn chủ đề trao đổi.',
     messageRequired: 'Vui lòng nhập lời nhắn của bạn.',
   },
-  submitLabel: 'Gửi lời nhắn',
+  submitLabel: 'Tiếp tục qua Zalo',
   messages: {
     copiedReadyForZalo:
       'Đã sao chép nội dung lời nhắn vào bộ nhớ tạm. Hãy dán vào cuộc trò chuyện Zalo rồi bấm Gửi.',

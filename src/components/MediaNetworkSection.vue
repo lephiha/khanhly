@@ -6,7 +6,7 @@ import {
   MEDIA_NETWORK_SECTION,
   type MediaChannelItem,
 } from '../config/siteContent'
-import { navigateToContact } from '../composables/useContactNavigation'
+import { openContactModal } from '../composables/useContactNavigation'
 
 const showPendingStatus = ref(false)
 
@@ -236,7 +236,7 @@ function handleCtaClick() {
           v-if="hasCtaDestination"
           class="collab-btn"
           :href="MEDIA_NETWORK_SECTION.ctaHref!"
-          @click="navigateToContact(MEDIA_NETWORK_SECTION.contactTopic, $event)"
+          @click="openContactModal({ topic: MEDIA_NETWORK_SECTION.contactTopic, event: $event })"
         >
           <span class="collab-btn__label">{{ MEDIA_NETWORK_SECTION.ctaLabel }}</span>
           <span class="collab-btn__icon" aria-hidden="true">

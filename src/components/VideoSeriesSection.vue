@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ChevronLeft, ChevronRight, Play } from 'lucide-vue-next'
+import { ArrowRight, ChevronLeft, ChevronRight, Play } from 'lucide-vue-next'
 import { VIDEO_SERIES, VIDEO_SERIES_SECTION, type VideoSeriesItem } from '../config/siteContent'
 import { navigateApp } from '../composables/useAppRouter'
 
@@ -410,8 +410,8 @@ onBeforeUnmount(() => {
       <div
         ref="shellRef"
         class="video-series__shell"
-        @mouseenter="isHovered = true"
-        @mouseleave="isHovered = false"
+        @pointerenter="(e) => { if (e.pointerType !== 'touch') isHovered = true }"
+        @pointerleave="(e) => { if (e.pointerType !== 'touch') isHovered = false }"
         @focusin="onShellFocusIn"
         @focusout="onShellFocusOut"
       >
@@ -510,6 +510,21 @@ onBeforeUnmount(() => {
             <ChevronRight :size="20" :stroke-width="1.9" aria-hidden="true" />
           </button>
         </div>
+      </div>
+
+      <!-- Nút dẫn sang trang Video Series — căn giữa dưới dãy video, đứng yên khi carousel trượt -->
+      <div class="video-series__footer">
+        <a
+          class="video-series__all-btn"
+          :href="VIDEO_SERIES_SECTION.allVideosHref"
+          data-video-series-all
+          @click="navigateApp(VIDEO_SERIES_SECTION.allVideosHref, $event)"
+        >
+          <span>{{ VIDEO_SERIES_SECTION.allVideosLabel }}</span>
+          <span class="video-series__all-btn-icon" aria-hidden="true">
+            <ArrowRight :size="16" :stroke-width="2" />
+          </span>
+        </a>
       </div>
     </div>
   </section>
@@ -623,6 +638,67 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.video-series__footer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: var(--space-2xs);
+}
+
+.video-series__all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 3rem;
+  padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-ink-2);
+  background: var(--color-surface-white);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.video-series__all-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  flex-shrink: 0;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .video-series__all-btn:hover {
+    background: var(--color-paper-2);
+    border-color: var(--color-ink);
+    transform: translateY(-1.5px);
+  }
+
+  .video-series__all-btn:hover .video-series__all-btn-icon {
+    background: var(--color-accent-hover);
+    transform: translateX(2px);
+  }
+}
+
+.video-series__all-btn:active {
+  transform: translateY(0);
 }
 
 /* Mobile-first (< 40rem / 640px): 1 thẻ dọc 9:16 căn giữa + vuốt ngang, chừa khoảng cho 2 nút mũi tên */

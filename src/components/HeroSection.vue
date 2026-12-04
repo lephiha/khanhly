@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { ArrowRight } from 'lucide-vue-next'
 import { HERO_PORTRAIT } from '../config/heroPortrait'
 import { HERO_CONTENT } from '../config/siteContent'
+import { navigateApp } from '../composables/useAppRouter'
 
 const portraitVars = computed(() => ({
   '--portrait-fit': HERO_PORTRAIT.crop.objectFit,
@@ -28,7 +30,7 @@ const portraitVars = computed(() => ({
             decoding="sync"
             fetchpriority="high"
           />
-          <div class="hero__mobile-scrim" aria-hidden="true"></div>
+          <div class="hero__mobile-fade" aria-hidden="true"></div>
         </div>
       </figure>
     </div>
@@ -42,23 +44,52 @@ const portraitVars = computed(() => ({
         <p class="hero__role reveal" style="--i: 2">
           {{ HERO_CONTENT.roleLine }}
         </p>
+
+        <p class="hero__desc reveal" style="--i: 3">
+          {{ HERO_CONTENT.description }}
+        </p>
+
+        <div class="hero__actions reveal" style="--i: 4">
+          <a
+            class="hero-btn hero-btn--primary"
+            :href="HERO_CONTENT.primaryCta.href"
+            data-hero-cta="health"
+            @click="navigateApp(HERO_CONTENT.primaryCta.href, $event)"
+          >
+            <span class="hero-btn__label">{{ HERO_CONTENT.primaryCta.label }}</span>
+            <span class="hero-btn__icon" aria-hidden="true">
+              <ArrowRight :size="16" :stroke-width="2" />
+            </span>
+          </a>
+
+          <a
+            class="hero-btn hero-btn--secondary"
+            :href="HERO_CONTENT.secondaryCta.href"
+            data-hero-cta="startup"
+            @click="navigateApp(HERO_CONTENT.secondaryCta.href, $event)"
+          >
+            <span class="hero-btn__label">{{ HERO_CONTENT.secondaryCta.label }}</span>
+            <span class="hero-btn__icon hero-btn__icon--secondary" aria-hidden="true">
+              <ArrowRight :size="16" :stroke-width="2" />
+            </span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* Mobile-first (< 60rem): chân dung thật phủ toàn bộ khung hero ngay dưới header, chữ trắng đặt trực tiếp ở góc dưới bên trái */
+/* Mobile-first (< 60rem): ảnh chân dung rõ mặt phía trên, khối chữ & 2 nút hành động đặt trên nền hồng phấn phía dưới */
 .hero {
   --hero-portrait-lag: 1.25rem;
   position: relative;
   z-index: var(--z-base);
   width: 100%;
-  aspect-ratio: var(--portrait-ratio-mobile, 3 / 4);
-  max-height: min(84dvh, 42rem);
   display: flex;
-  align-items: flex-end;
-  background: var(--color-ink);
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--color-hero-bg);
   scroll-margin-top: var(--header-height);
   clip-path: inset(0 0 -6rem 0);
 }
@@ -69,16 +100,16 @@ const portraitVars = computed(() => ({
   inset-inline: 0;
   bottom: 0;
   z-index: var(--z-raised);
-  height: clamp(3.5rem, 10vh, 7rem);
+  height: clamp(3rem, 9vh, 6rem);
   background: linear-gradient(to bottom, transparent, var(--color-hero-exit-veil));
   opacity: var(--hero-handoff-p, 0);
   pointer-events: none;
 }
 
 .hero__media {
-  position: absolute;
-  inset: 0;
+  position: relative;
   z-index: var(--z-base);
+  width: 100%;
   pointer-events: none;
 }
 
@@ -90,7 +121,6 @@ const portraitVars = computed(() => ({
 .hero__figure {
   margin: 0;
   width: 100%;
-  height: 100%;
   transform: translate3d(
     0,
     calc(var(--hero-handoff-p, 0) * var(--hero-portrait-lag, 0px)),
@@ -102,25 +132,25 @@ const portraitVars = computed(() => ({
 .hero__portrait-frame {
   position: relative;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 20.5rem;
   overflow: hidden;
+  background: var(--color-paper-3);
 }
 
 .hero__portrait-img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: var(--portrait-fit, cover);
-  object-position: var(--portrait-pos-mobile, 53% 6%);
-  transform: scale(var(--portrait-scale, 1));
-  transform-origin: center top;
+  object-fit: cover;
+  object-position: 50% 10%;
 }
 
-/* Gradient tối nhẹ chỉ phủ phần dưới ảnh trên mobile, giữ nguyên độ sáng tự nhiên của vùng mặt ở nửa trên */
-.hero__mobile-scrim {
+/* Chuyển êm mép dưới ảnh vào nền hồng phấn của phần chữ */
+.hero__mobile-fade {
   position: absolute;
-  inset: 48% 0 0 0;
-  background: var(--scrim-hero-mobile-bottom);
+  inset: 72% 0 0 0;
+  background: linear-gradient(to bottom, transparent 0%, var(--color-hero-bg) 100%);
   pointer-events: none;
 }
 
@@ -128,7 +158,7 @@ const portraitVars = computed(() => ({
   position: relative;
   z-index: calc(var(--z-base) + 2);
   width: 100%;
-  padding: clamp(1.25rem, 5.5vw, 1.5rem);
+  padding: clamp(0.75rem, 3vw, 1.25rem) var(--page-gutter) clamp(2.25rem, 6vw, 3rem);
 }
 
 .hero__copy {
@@ -142,12 +172,12 @@ const portraitVars = computed(() => ({
 .hero__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 6.4vw, 2.25rem);
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
   font-weight: 700;
   font-variation-settings: 'opsz' 96, 'SOFT' 20;
   line-height: 1.12;
-  letter-spacing: -0.01em;
-  color: var(--color-hero-overlay-ink);
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -155,12 +185,119 @@ const portraitVars = computed(() => ({
 .hero__role {
   margin: 0;
   font-family: var(--font-body);
-  font-size: clamp(0.875rem, 3.6vw, 1.0625rem);
-  font-weight: 500;
+  font-size: clamp(0.875rem, 3.2vw, 1.0625rem);
+  font-weight: 600;
   line-height: 1.45;
-  color: var(--color-hero-overlay-role);
-  max-width: 38ch;
+  color: var(--color-brand-given);
+  max-width: 44ch;
   overflow-wrap: break-word;
+}
+
+.hero__desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.9375rem, 3vw, 1rem);
+  line-height: 1.58;
+  color: var(--color-ink-2);
+  max-width: 52ch;
+}
+
+.hero__actions {
+  margin-top: var(--space-xs);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: 24rem;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 3rem;
+  padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-lg);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.hero-btn--primary {
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+.hero-btn--secondary {
+  border: 1px solid var(--color-ink-2);
+  background: var(--color-surface-white);
+  color: var(--color-ink);
+}
+
+.hero-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  flex-shrink: 0;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.hero-btn__icon--secondary {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-btn--primary:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    transform: translateY(-1.5px);
+  }
+
+  .hero-btn--secondary:hover {
+    background: var(--color-paper-2);
+    border-color: var(--color-ink);
+    transform: translateY(-1.5px);
+  }
+
+  .hero-btn:hover .hero-btn__icon {
+    transform: translateX(2px);
+  }
+}
+
+.hero-btn:active {
+  transform: translateY(0);
+}
+
+@media (min-width: 34rem) {
+  .hero__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: auto;
+    max-width: none;
+  }
+
+  .hero-btn {
+    justify-content: center;
+  }
 }
 
 @media (min-width: 44rem) {
@@ -169,12 +306,11 @@ const portraitVars = computed(() => ({
   }
 }
 
-/* Desktop (>= 60rem / 960px): nền trắng ánh hồng, chữ căn giữa theo chiều cao bên trái, tên in đậm 1 dòng, chân dung thật bên phải */
+/* Desktop (>= 60rem / 960px): nền trắng ánh hồng, chữ + 2 nút bên trái, chân dung thật bên phải */
 @media (min-width: 60rem) {
   .hero {
     --hero-portrait-lag: 4.25rem;
-    aspect-ratio: auto;
-    max-height: none;
+    flex-direction: row;
     min-height: clamp(35rem, calc(100dvh - var(--header-height)), 54rem);
     align-items: center;
     background: var(--color-hero-bg);
@@ -183,6 +319,7 @@ const portraitVars = computed(() => ({
   }
 
   .hero__media {
+    position: absolute;
     inset: 0 -3.5rem 0 auto;
     width: auto;
   }
@@ -197,7 +334,9 @@ const portraitVars = computed(() => ({
   .hero__portrait-frame {
     width: auto;
     height: 100%;
+    max-height: none;
     aspect-ratio: var(--portrait-ratio-desktop, 1 / 1);
+    background: transparent;
     -webkit-mask-image: var(--mask-hero-portrait-left);
     mask-image: var(--mask-hero-portrait-left);
   }
@@ -217,7 +356,7 @@ const portraitVars = computed(() => ({
     transform: none;
   }
 
-  .hero__mobile-scrim {
+  .hero__mobile-fade {
     display: none;
   }
 
@@ -247,10 +386,20 @@ const portraitVars = computed(() => ({
 
   .hero__role {
     font-size: clamp(1.0625rem, 0.45vw + 0.9rem, 1.25rem);
-    font-weight: 500;
-    line-height: 1.55;
-    color: var(--color-ink-2);
+    font-weight: 600;
+    line-height: 1.5;
     max-width: none;
+  }
+
+  .hero__desc {
+    font-size: clamp(1rem, 0.35vw + 0.92rem, 1.125rem);
+    line-height: 1.65;
+    max-width: 50ch;
+  }
+
+  .hero__actions {
+    margin-top: var(--space-sm);
+    gap: var(--space-md);
   }
 }
 

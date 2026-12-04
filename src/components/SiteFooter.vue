@@ -18,17 +18,23 @@ const { currentRoute } = useAppRouter()
 const currentYear = new Date().getFullYear()
 
 function isNavItemActive(item: NavDestination): boolean {
-  if (currentRoute.value.name === 'home') {
+  if (currentRoute.value.name === 'home' || currentRoute.value.name === 'about') {
     return item.id === 'about'
   }
   if (
-    currentRoute.value.name === 'inspire-wellness-library' ||
+    currentRoute.value.name === 'video-series' ||
     currentRoute.value.name === 'inspire-wellness-detail'
   ) {
+    return item.id === 'video-series'
+  }
+  if (currentRoute.value.name === 'inspire-wellness') {
     return item.id === 'inspire-wellness'
   }
   if (currentRoute.value.name === 'inspire-wealth') {
     return item.id === 'inspire-wealth'
+  }
+  if (currentRoute.value.name === 'blog' || currentRoute.value.name === 'blog-detail') {
+    return item.id === 'blog'
   }
   return false
 }
@@ -136,7 +142,8 @@ async function handleNavLinkClick(item: NavDestination, event: MouseEvent) {
 .site-footer {
   background: var(--color-paper);
   border-top: var(--rule-hairline);
-  padding-block: clamp(2.25rem, 4vw, 3.25rem) clamp(1.5rem, 2.5vw, 2rem);
+  padding-block: clamp(2.25rem, 4vw, 3.25rem)
+    max(4.75rem, calc(env(safe-area-inset-bottom) + 4.25rem));
 }
 
 .site-footer__inner {
@@ -357,6 +364,10 @@ async function handleNavLinkClick(item: NavDestination, event: MouseEvent) {
 }
 
 @media (min-width: 52rem) {
+  .site-footer {
+    padding-bottom: clamp(1.75rem, 2.5vw, 2.25rem);
+  }
+
   .site-footer__groups {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1fr);
     gap: clamp(2rem, 4vw, 4rem);

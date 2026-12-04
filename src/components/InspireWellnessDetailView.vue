@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-vue-next'
+import type { ContactTopicId } from '../config/contactForm'
 import {
-  INSPIRE_WELLNESS_BASE_PATH,
+  VIDEO_SERIES_BASE_PATH,
+  VIDEO_SERIES_PAGE_COPY,
   INSPIRE_WELLNESS_PAGE_COPY,
   buildFacebookReelEmbedUrl,
   findInspireWellnessEpisodeBySlug,
+  normalizeApprovedSummary,
 } from '../config/inspireWellness'
 import { navigateApp } from '../composables/useAppRouter'
-import InspireWellnessHealthContent from './InspireWellnessHealthContent.vue'
+import { openContactModal } from '../composables/useContactNavigation'
 
 const props = defineProps<{
   slug: string
@@ -19,10 +22,20 @@ let headerResizeObserver: ResizeObserver | null = null
 
 const episode = computed(() => findInspireWellnessEpisodeBySlug(props.slug))
 
+const summaryLines = computed(() =>
+  episode.value ? normalizeApprovedSummary(episode.value.approvedSummary) : []
+)
+
 const embedUrl = computed(() => {
   if (!episode.value) return ''
   return buildFacebookReelEmbedUrl(episode.value.reelUrl)
 })
+
+function handleEpisodeContactClick(event: MouseEvent) {
+  const topic: ContactTopicId =
+    episode.value?.category === 'startup' ? 'co-van-khoi-nghiep' : 'cham-soc-tu-van-suc-khoe'
+  openContactModal({ topic, event })
+}
 
 function measureHeaderOffset() {
   if (typeof document === 'undefined') return
@@ -63,17 +76,17 @@ onBeforeUnmount(() => {
   >
     <section class="wellness-detail__section" aria-labelledby="wellness-detail-heading">
       <div class="container wellness-detail__inner">
-        <!-- Dùng chung đúng 1 cây DOM / 1 iframe cho cả mobile lẫn desktop, render ngay khi mở trang -->
+        <!-- Dùng chung 1 khung DOM / 1 iframe cho cả mobile lẫn desktop, render ngay khi mở trang -->
         <article v-if="episode" class="detail-grid">
-          <!-- Điều hướng quay lại thư viện (Desktop: hàng đầu toàn chiều ngang; Mobile: ngay dưới khung video ghim) -->
+          <!-- Điều hướng quay lại Video Series (Desktop: hàng đầu; Mobile: ngay dưới video ghim) -->
           <nav class="wellness-detail__breadcrumb" aria-label="Điều hướng quay lại">
             <a
               class="wellness-detail__back"
-              :href="INSPIRE_WELLNESS_BASE_PATH"
-              @click="navigateApp(INSPIRE_WELLNESS_BASE_PATH, $event)"
+              :href="VIDEO_SERIES_BASE_PATH"
+              @click="navigateApp(VIDEO_SERIES_BASE_PATH, $event)"
             >
               <ArrowLeft :size="16" :stroke-width="2" aria-hidden="true" />
-              <span>{{ INSPIRE_WELLNESS_PAGE_COPY.backToLibraryLabel }}</span>
+              <span>{{ VIDEO_SERIES_PAGE_COPY.backToListLabel }}</span>
             </a>
 
             <!-- Link dự phòng mở trực tiếp trên Facebook đặt cạnh nút quay lại trên mobile -->
@@ -120,16 +133,44 @@ onBeforeUnmount(() => {
             </a>
           </div>
 
-          <!-- Cột nội dung chính: Tiêu đề riêng của tập + Bài viết dùng chung cho tất cả các tập -->
+          <!-- Cột nội dung rút gọn: Tiêu đề + 1–2 câu mô tả riêng từng video (ẩn nếu chưa có) + Nút Zalo -->
           <div class="detail-grid__main">
-            <header class="detail-grid__header">
-              <span class="detail-grid__eyebrow">{{ INSPIRE_WELLNESS_PAGE_COPY.heading }}</span>
-              <h1 id="wellness-detail-heading" class="detail-grid__title">
-                {{ episode.title }}
-              </h1>
-            </header>
+            <div class="detail-summary-card">
+              <header class="detail-grid__header">
+                <span class="detail-grid__eyebrow">{{ VIDEO_SERIES_PAGE_COPY.heading }}</span>
+                <h1 id="wellness-detail-heading" class="detail-grid__title">
+                  {{ episode.title }}
+                </h1>
+              </header>
 
-            <InspireWellnessHealthContent />
+              <div v-if="summaryLines.length > 0" class="detail-summary-card__copy">
+                <p
+                  v-for="(line, idx) in summaryLines"
+                  :key="`${episode.slug}-summary-${idx}`"
+                  class="detail-summary-card__text"
+                  data-video-summary
+                >
+                  {{ line }}
+                </p>
+              </div>
+
+              <div class="detail-summary-card__actions">
+                <button
+                  type="button"
+                  class="detail-zalo-cta"
+                  data-video-contact-cta
+                  @click="handleEpisodeContactClick"
+                >
+                  <span class="detail-zalo-cta__leading">
+                    <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
+                    <span>{{ VIDEO_SERIES_PAGE_COPY.detailPrimaryCtaLabel }}</span>
+                  </span>
+                  <span class="detail-zalo-cta__icon" aria-hidden="true">
+                    <ArrowRight :size="16" :stroke-width="2" />
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
         </article>
 
@@ -143,11 +184,11 @@ onBeforeUnmount(() => {
           </p>
           <a
             class="detail-empty__btn"
-            :href="INSPIRE_WELLNESS_BASE_PATH"
-            @click="navigateApp(INSPIRE_WELLNESS_BASE_PATH, $event)"
+            :href="VIDEO_SERIES_BASE_PATH"
+            @click="navigateApp(VIDEO_SERIES_BASE_PATH, $event)"
           >
             <span class="detail-empty__btn-label">
-              {{ INSPIRE_WELLNESS_PAGE_COPY.backToLibraryLabel }}
+              {{ VIDEO_SERIES_PAGE_COPY.backToListLabel }}
             </span>
             <span class="detail-empty__btn-icon" aria-hidden="true">
               <ArrowRight :size="16" :stroke-width="2" />
@@ -165,19 +206,17 @@ onBeforeUnmount(() => {
   min-height: calc(100svh - var(--header-height));
 }
 
-/* Mobile (< 56rem): không chừa khoảng trống phía trên để khung video nằm sát ngay dưới thanh header;
-   chừa padding đáy vừa phải để lời nhắn cuối luôn hiện trọn dưới khung video ghim ngay cả khi cuộn tới đáy trang */
 .wellness-detail__section {
-  padding-block: 0 var(--space-lg);
+  padding-block: 0 var(--space-xl);
 }
 
 .wellness-detail__inner {
   width: 100%;
-  max-width: 66rem;
+  max-width: 64rem;
   margin-inline: auto;
 }
 
-/* Mobile (< 56rem): Khung video ghim trên đầu -> thanh Quay lại + Xem trên Facebook -> Tiêu đề & Nội dung */
+/* Mobile (< 56rem): Khung video ghim trên đầu -> thanh Quay lại + Xem trên Facebook -> Thẻ tiêu đề, mô tả & nút Zalo */
 .detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -185,11 +224,11 @@ onBeforeUnmount(() => {
     'player'
     'breadcrumb'
     'main';
-  row-gap: var(--space-lg);
+  row-gap: var(--space-md);
   align-items: start;
 }
 
-/* Khung phát trên mobile: tràn hết chiều rộng màn hình, cao 42svh (trong vùng 40–45%), nền đen, ghim ngay dưới header */
+/* Khung phát trên mobile: giữ nguyên trải nghiệm video ghim ngay dưới header */
 .detail-grid__player {
   grid-area: player;
   position: sticky;
@@ -208,7 +247,6 @@ onBeforeUnmount(() => {
   justify-content: center;
 }
 
-/* Khung 9:16 căn chính giữa trên nền đen trên mobile */
 .detail-player__frame {
   position: relative;
   height: 100%;
@@ -260,14 +298,6 @@ onBeforeUnmount(() => {
     transform var(--dur-micro) var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .wellness-detail__back:hover {
-    background: var(--color-paper-2);
-    border-color: var(--color-accent);
-    transform: translateX(-2px);
-  }
-}
-
 .wellness-detail__mobile-fb {
   display: inline-flex;
   align-items: center;
@@ -282,7 +312,6 @@ onBeforeUnmount(() => {
   border-bottom: 1.5px solid var(--color-accent);
 }
 
-/* Hộp fallback riêng cho cột trái Desktop (ẩn trên mobile vì đã có link Xem trên Facebook ngay dưới video) */
 .detail-grid__fallback {
   display: none;
 }
@@ -308,19 +337,23 @@ onBeforeUnmount(() => {
   border-bottom: 1.5px solid var(--color-accent);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .detail-player__fb-link:hover,
-  .wellness-detail__mobile-fb:hover {
-    color: var(--color-brand-given);
-  }
-}
-
 .detail-grid__main {
   grid-area: main;
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
   min-width: 0;
+}
+
+.detail-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: clamp(1.375rem, 3.5vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  background: var(--color-card-blush-white);
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-card), var(--edge-highlight);
 }
 
 .detail-grid__header {
@@ -343,14 +376,79 @@ onBeforeUnmount(() => {
 .detail-grid__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.1vw + 0.95rem, 2.5rem);
+  font-size: clamp(1.5rem, 2vw + 0.95rem, 2.375rem);
   font-weight: 500;
   font-variation-settings: 'opsz' 72, 'SOFT' 30;
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--color-ink);
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.detail-summary-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: 56ch;
+}
+
+.detail-summary-card__text {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.96875rem, 0.25vw + 0.92rem, 1.0625rem);
+  line-height: 1.68;
+  color: var(--color-ink-2);
+}
+
+.detail-summary-card__actions {
+  margin-top: var(--space-2xs);
+  width: 100%;
+  display: flex;
+}
+
+.detail-zalo-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 3.125rem;
+  padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.detail-zalo-cta__leading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.detail-zalo-cta__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  flex-shrink: 0;
+  transition: transform var(--dur-short) var(--ease-out);
 }
 
 .detail-empty {
@@ -413,9 +511,41 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-/* ==========================================================================
-   Desktop (>= 56rem): Giữ nguyên bố cục 2 cột (Video dọc bên trái, Tiêu đề & Nội dung bên phải)
-   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .wellness-detail__back:hover {
+    background: var(--color-paper-2);
+    border-color: var(--color-accent);
+    transform: translateX(-2px);
+  }
+
+  .detail-player__fb-link:hover,
+  .wellness-detail__mobile-fb:hover {
+    color: var(--color-brand-given);
+  }
+
+  .detail-zalo-cta:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    transform: translateY(-1.5px);
+  }
+
+  .detail-zalo-cta:hover .detail-zalo-cta__icon {
+    transform: translateX(2px);
+  }
+}
+
+.detail-zalo-cta:active {
+  transform: translateY(0);
+}
+
+@media (min-width: 28rem) {
+  .detail-zalo-cta {
+    width: auto;
+    justify-content: center;
+  }
+}
+
+/* Desktop (>= 56rem): Video dọc bên trái, Thẻ tiêu đề + mô tả ngắn + nút Zalo bên phải */
 @media (min-width: 56rem) {
   .wellness-detail__section {
     padding-block: clamp(2rem, 4vw, 3.25rem) clamp(4rem, 7vw, 6rem);
@@ -486,10 +616,6 @@ onBeforeUnmount(() => {
     border-radius: var(--radius-md);
     background: var(--color-surface-white);
     border: var(--rule-hairline);
-  }
-
-  .detail-grid__main {
-    gap: var(--space-xl);
   }
 }
 </style>

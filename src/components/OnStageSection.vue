@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { ArrowRight, Play, X } from 'lucide-vue-next'
 import { navigateApp } from '../composables/useAppRouter'
+import { setModalOpenState } from '../composables/useContactNavigation'
 import {
   ON_STAGE_CLIPS,
   ON_STAGE_SECTION,
@@ -59,6 +60,7 @@ async function openClipModal(clip: StageClipItem, event: MouseEvent) {
   if (!dialogEl.open) {
     dialogEl.showModal()
   }
+  setModalOpenState('on-stage-modal', true)
   document.documentElement.style.overflow = 'hidden'
 
   await nextTick()
@@ -91,6 +93,7 @@ function closeModal() {
   if (dialogEl?.open) {
     dialogEl.close()
   }
+  setModalOpenState('on-stage-modal', false)
   document.documentElement.style.overflow = ''
 
   const triggerToFocus = lastTriggerEl
@@ -114,6 +117,7 @@ function onDialogBackdropClick(event: MouseEvent) {
 
 onBeforeUnmount(() => {
   stopAndUnloadVideo()
+  setModalOpenState('on-stage-modal', false)
   document.documentElement.style.overflow = ''
 })
 </script>

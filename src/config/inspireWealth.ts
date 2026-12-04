@@ -1,81 +1,71 @@
+import talksCoVanKhoiNghiep from '../assets/images/talks-co-van-khoi-nghiep.jpg'
 import fitxWorkshopPhoto from '../assets/images/talks-workshop-fitx.jpg'
 import type { ContactTopicId } from './contactForm'
 
 export const INSPIRE_WEALTH_BASE_PATH = '/inspire-wealth/'
 
-export interface InspireWealthSubCard {
-  id: string
-  title: string
-  paragraphs: readonly string[]
-}
+export type InspireWealthPillarIcon = 'business' | 'fitx' | 'nang'
 
-export interface InspireWealthModelItem {
-  id: 'fitx' | 'nang-wellness'
-  name: string
-  description?: string
-  subCards?: readonly InspireWealthSubCard[]
+export interface InspireWealthPillarItem {
+  id: 'hoc-kinh-doanh-online' | 'fitx' | 'nang-wellness'
+  icon: InspireWealthPillarIcon
+  title: string
+  description: string
+  /** Ảnh thật cục bộ trong dự án (`null` khi chưa có ảnh không gian thực tế phù hợp) */
   imageSrc: string | null
   imageAlt?: string
   imageWidth?: number
   imageHeight?: number
   imageObjectPosition?: string
-  ctaLabel?: string
-  ctaUrl?: string
+  /** Đường dẫn trang chi tiết riêng (để `null` ở đợt tổng quan; gắn khi có trang chi tiết tương ứng) */
+  detailHref: string | null
 }
 
 export const INSPIRE_WEALTH_PAGE_CONTENT = {
-  eyebrow: 'Inspire Wealth',
-  heading: 'Cơ hội khởi nghiệp trong lĩnh vực sức khỏe',
-  introParagraphs: [
-    'Khi nghĩ về việc khởi nghiệp trong lĩnh vực sức khỏe, tôi thường bắt đầu bằng một câu hỏi: Mọi người đang gặp khó khăn gì khi chăm sóc bản thân mỗi ngày?',
-    'Có người muốn tập luyện đều đặn nhưng khó tìm được một lịch tập phù hợp. Có người muốn ăn uống cân bằng hơn nhưng chưa biết sắp xếp bữa ăn trong một tuần bận rộn. Đó là hai nhu cầu khác nhau, và cũng là hai góc nhìn để tôi giới thiệu FitX và Nắng Wellness.',
-  ],
-  models: [
+  eyebrow: 'INSPIRE WEALTH',
+  heading: 'Học kinh doanh và khởi nghiệp trong lĩnh vực sức khỏe',
+  intro:
+    'Bạn có ý tưởng kinh doanh trong lĩnh vực sức khỏe nhưng chưa rõ nên phục vụ ai hay đưa dịch vụ đầu tiên ra thị trường thế nào? Qua Inspire Wealth, tôi chia sẻ kiến thức kinh doanh và đồng hành cùng bạn làm rõ những bước đầu tiên. FitX và Nắng Wellness là hai mô hình để bạn tìm hiểu cách một dịch vụ được xây dựng từ nhu cầu thực tế.',
+  pillarsAriaLabel: 'Ba hướng tìm hiểu tại Inspire Wealth',
+  pillars: [
+    {
+      id: 'hoc-kinh-doanh-online',
+      icon: 'business',
+      title: 'Học kinh doanh online',
+      description:
+        'Dành cho người mới bắt đầu hoặc đang phát triển một mô hình trong lĩnh vực sức khỏe. Tìm hiểu cách xác định khách hàng, xây dựng dịch vụ đầu tiên và chuẩn bị thử ý tưởng trên thị trường.',
+      imageSrc: talksCoVanKhoiNghiep,
+      imageAlt: 'Nguyễn Khánh Ly chia sẻ kiến thức kinh doanh và khởi nghiệp tại buổi đào tạo',
+      imageWidth: 683,
+      imageHeight: 1024,
+      imageObjectPosition: '52% 18%',
+      detailHref: null,
+    },
     {
       id: 'fitx',
-      name: 'FitX',
-      description: 'Từ nhu cầu tập luyện đến mô hình tổ chức lớp và đồng hành cùng học viên.',
+      icon: 'fitx',
+      title: 'FitX',
+      description:
+        'FitX kết hợp tập kháng lực với âm nhạc trong các lớp tập nhóm. Đây là một mô hình để tìm hiểu cách thiết kế trải nghiệm tập luyện, tổ chức lớp và đồng hành cùng học viên.',
       imageSrc: fitxWorkshopPhoto,
       imageAlt:
         'Đội ngũ huấn luyện viên và học viên FitX chụp ảnh tập thể tại buổi workshop tập luyện',
       imageWidth: 1024,
       imageHeight: 683,
       imageObjectPosition: '50% 48%',
-      ctaLabel: 'Tìm hiểu FitX',
-      ctaUrl: 'https://fitx.vn/',
+      detailHref: null,
     },
     {
       id: 'nang-wellness',
-      name: 'Nắng Wellness',
-      subCards: [
-        {
-          id: 'hom-nay-an-gi',
-          title: 'Mọi chuyện bắt đầu từ câu hỏi “Hôm nay ăn gì?”',
-          paragraphs: [
-            'Hãy hình dung một buổi chiều bạn vừa xong việc, mở điện thoại để đặt đồ ăn rồi lại chọn món quen vì chẳng còn thời gian nghĩ thêm. Sáng mai, bạn có thể vẫn muốn ăn uống chỉn chu hơn, nhưng đến giờ ăn, mọi thứ lại phụ thuộc vào lịch họp và những gì có sẵn gần chỗ làm.',
-            'Đó là câu hỏi tôi muốn bắt đầu với Nắng Wellness. Nếu một người đã muốn chăm sóc sức khỏe của mình, điều gì sẽ giúp họ biến mong muốn đó thành một lựa chọn vừa sức ngay trong ngày bình thường của họ?',
-          ],
-        },
-        {
-          id: 'tu-mot-bua-an',
-          title: 'Từ một bữa ăn đến ý tưởng về một dịch vụ',
-          paragraphs: [
-            'Với Nắng Wellness, tôi muốn phát triển một mô hình dinh dưỡng và chăm sóc sức khỏe chủ động bắt đầu từ thói quen ăn uống hằng ngày. Hãy lấy ví dụ một người thường xuyên ăn trưa ngoài văn phòng. Trước khi nghĩ đến việc thay đổi cả tuần ăn uống, tôi muốn hiểu họ có bao nhiêu thời gian nghỉ trưa, thường chọn món ở đâu và điều gì khiến họ khó duy trì một lựa chọn mới. Những chi tiết đó giúp tôi hình dung dịch vụ cần hỗ trợ họ ở bước nào.',
-          ],
-        },
-        {
-          id: 'khoi-nghiep-suc-khoe',
-          title: 'Nếu bạn cũng muốn khởi nghiệp trong lĩnh vực sức khỏe',
-          paragraphs: [
-            'Khi có một ý tưởng, tôi nghĩ đáng dành thời gian để hỏi ba điều. Bạn muốn phục vụ ai trước? Trong một ngày bình thường, họ đang vướng việc gì? Và bạn có thể thử một dịch vụ nhỏ nào để xem họ có muốn dùng tiếp? Đó cũng là cách tôi muốn trao đổi với những bạn đang tìm hướng đi trong lĩnh vực này, từ lúc còn là ý tưởng đến khi đã có những khách hàng đầu tiên.',
-          ],
-        },
-      ],
+      icon: 'nang',
+      title: 'Nắng Wellness',
+      description:
+        'Nắng Wellness là không gian chăm sóc sức khỏe chủ động dành cho người bận rộn. Mô hình bắt đầu từ câu hỏi liệu một buổi chăm sóc sức khỏe có thể vừa vặn thế nào trong lịch sinh hoạt hằng ngày.',
+      // Chưa có ảnh thật không gian Nắng Wellness trong dự án — thay ảnh thật tại đây khi sẵn sàng
       imageSrc: null,
+      detailHref: null,
     },
-  ] as readonly InspireWealthModelItem[],
-  closingParagraph:
-    'Nếu bạn quan tâm đến Nắng Wellness hoặc đang có một ý tưởng trong lĩnh vực sức khỏe chủ động, hãy kể tôi nghe bạn đang ở bước nào. Chúng ta có thể bắt đầu từ câu hỏi bạn đang vướng nhất.',
-  primaryCtaLabel: 'Trao đổi về cơ hội hợp tác',
+  ] as readonly InspireWealthPillarItem[],
+  primaryCtaLabel: 'Trao đổi về kinh doanh',
   contactTopic: 'co-van-khoi-nghiep' as ContactTopicId,
 } as const

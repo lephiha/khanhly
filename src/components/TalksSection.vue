@@ -2,7 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
 import { TALKS_SECTION, TALKS_TOPICS, type TalkTopicItem } from '../config/siteContent'
-import { navigateToContact } from '../composables/useContactNavigation'
+import { openContactModal } from '../composables/useContactNavigation'
 
 const slotRefs = ref<HTMLElement[]>([])
 const stackDepth = ref<number[]>(TALKS_TOPICS.map(() => 0))
@@ -252,7 +252,7 @@ onBeforeUnmount(() => {
                   v-if="hasValidHref(topic)"
                   class="talk-btn"
                   :href="topic.contactHref"
-                  @click="navigateToContact(topic.contactTopic, $event)"
+                  @click="openContactModal({ topic: topic.contactTopic, event: $event })"
                 >
                   <span class="talk-btn__label">{{ topic.ctaLabel ?? TALKS_SECTION.ctaLabel }}</span>
                   <span class="talk-btn__icon" aria-hidden="true">

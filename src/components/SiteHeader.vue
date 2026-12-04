@@ -23,17 +23,23 @@ function closeMobileMenu() {
 }
 
 function isNavItemActive(item: NavDestination): boolean {
-  if (currentRoute.value.name === 'home') {
+  if (currentRoute.value.name === 'home' || currentRoute.value.name === 'about') {
     return item.id === 'about'
   }
   if (
-    currentRoute.value.name === 'inspire-wellness-library' ||
+    currentRoute.value.name === 'video-series' ||
     currentRoute.value.name === 'inspire-wellness-detail'
   ) {
+    return item.id === 'video-series'
+  }
+  if (currentRoute.value.name === 'inspire-wellness') {
     return item.id === 'inspire-wellness'
   }
   if (currentRoute.value.name === 'inspire-wealth') {
     return item.id === 'inspire-wealth'
+  }
+  if (currentRoute.value.name === 'blog' || currentRoute.value.name === 'blog-detail') {
+    return item.id === 'blog'
   }
   return false
 }

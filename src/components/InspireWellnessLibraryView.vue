@@ -2,7 +2,7 @@
 import { ArrowRight, Play } from 'lucide-vue-next'
 import {
   INSPIRE_WELLNESS_EPISODES,
-  INSPIRE_WELLNESS_PAGE_COPY,
+  VIDEO_SERIES_PAGE_COPY,
   type InspireWellnessEpisode,
 } from '../config/inspireWellness'
 import { navigateApp } from '../composables/useAppRouter'
@@ -19,10 +19,10 @@ function hasCover(ep: InspireWellnessEpisode): ep is InspireWellnessEpisode & { 
         <header class="wellness-library__head">
           <span class="wellness-library__accent-rule" aria-hidden="true"></span>
           <h1 id="inspire-library-heading" class="wellness-library__title">
-            {{ INSPIRE_WELLNESS_PAGE_COPY.heading }}
+            {{ VIDEO_SERIES_PAGE_COPY.heading }}
           </h1>
           <p class="wellness-library__intro">
-            {{ INSPIRE_WELLNESS_PAGE_COPY.intro }}
+            {{ VIDEO_SERIES_PAGE_COPY.intro }}
           </p>
         </header>
 
@@ -61,7 +61,7 @@ function hasCover(ep: InspireWellnessEpisode): ep is InspireWellnessEpisode & { 
               <div class="wellness-card__body">
                 <h2 class="wellness-card__title">{{ episode.title }}</h2>
                 <span class="wellness-card__action" aria-hidden="true">
-                  <span>{{ INSPIRE_WELLNESS_PAGE_COPY.cardActionHint }}</span>
+                  <span>{{ VIDEO_SERIES_PAGE_COPY.cardActionHint }}</span>
                   <ArrowRight :size="15" :stroke-width="2" />
                 </span>
               </div>

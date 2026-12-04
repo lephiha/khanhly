@@ -3,7 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight, X } from 'lucide-vue-next'
 import portraitImg from '../assets/images/khanh-ly-portrait.jpg'
 import { isValidContactTopic, type ContactTopicId } from '../config/contactForm'
-import { navigateToContact } from '../composables/useContactNavigation'
+import { openContactModal, setModalOpenState } from '../composables/useContactNavigation'
 
 const STORAGE_KEY = 'khanhly_inspire_wellness_home_modal_seen_v1'
 const HEALTH_TOPIC_ID: ContactTopicId = 'cham-soc-tu-van-suc-khoe'
@@ -92,6 +92,7 @@ async function openModal() {
   markPromoModalSeen()
   detachScrollWatcher()
   isOpen.value = true
+  setModalOpenState('promo-modal', true)
 
   await nextTick()
   if (!dialogEl.open) {
@@ -109,6 +110,7 @@ function closeModal(restoreFocus = true) {
     dialogEl.close()
   }
   isOpen.value = false
+  setModalOpenState('promo-modal', false)
   document.documentElement.style.overflow = ''
 
   const targetToRestore = previouslyFocusedEl
@@ -163,10 +165,14 @@ function handleDialogKeydown(event: KeyboardEvent) {
 }
 
 async function handleConsultationClick() {
+  const triggerToPreserve = previouslyFocusedEl
   closeModal(false)
   await nextTick()
   const targetTopic = isValidContactTopic(HEALTH_TOPIC_ID) ? HEALTH_TOPIC_ID : undefined
-  navigateToContact(targetTopic)
+  openContactModal({
+    topic: targetTopic,
+    triggerEl: triggerToPreserve,
+  })
 }
 
 onMounted(() => {
@@ -191,6 +197,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   detachScrollWatcher()
   if (isOpen.value) {
+    setModalOpenState('promo-modal', false)
     document.documentElement.style.overflow = ''
   }
 })

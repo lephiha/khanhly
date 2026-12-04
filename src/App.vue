@@ -3,8 +3,14 @@ import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import HomeView from './components/HomeView.vue'
 import InspireWellnessLibraryView from './components/InspireWellnessLibraryView.vue'
+import InspireWellnessView from './components/InspireWellnessView.vue'
 import InspireWellnessDetailView from './components/InspireWellnessDetailView.vue'
 import InspireWealthView from './components/InspireWealthView.vue'
+import AboutDetailView from './components/AboutDetailView.vue'
+import BlogListView from './components/BlogListView.vue'
+import BlogDetailView from './components/BlogDetailView.vue'
+import ContactModal from './components/ContactModal.vue'
+import FloatingContactDock from './components/FloatingContactDock.vue'
 import { useAppRouter } from './composables/useAppRouter'
 
 const { currentRoute } = useAppRouter()
@@ -14,13 +20,22 @@ const { currentRoute } = useAppRouter()
   <a class="skip-link" href="#main-content">Chuyển tới nội dung chính</a>
   <SiteHeader />
 
-  <InspireWellnessLibraryView v-if="currentRoute.name === 'inspire-wellness-library'" />
+  <AboutDetailView v-if="currentRoute.name === 'about'" />
+  <InspireWellnessLibraryView v-else-if="currentRoute.name === 'video-series'" />
+  <InspireWellnessView v-else-if="currentRoute.name === 'inspire-wellness'" />
   <InspireWellnessDetailView
     v-else-if="currentRoute.name === 'inspire-wellness-detail'"
     :slug="currentRoute.slug"
   />
   <InspireWealthView v-else-if="currentRoute.name === 'inspire-wealth'" />
+  <BlogListView v-else-if="currentRoute.name === 'blog'" />
+  <BlogDetailView
+    v-else-if="currentRoute.name === 'blog-detail'"
+    :slug="currentRoute.slug"
+  />
   <HomeView v-else />
 
   <SiteFooter />
+  <FloatingContactDock />
+  <ContactModal />
 </template>

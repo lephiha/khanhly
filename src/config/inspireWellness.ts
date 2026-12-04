@@ -1,3 +1,11 @@
+import reelCover1649347879989400 from '../assets/images/reels/1649347879989400.jpg'
+import reelCover1608344157637378 from '../assets/images/reels/1608344157637378.jpg'
+import reelCover1158906777038589 from '../assets/images/reels/1158906777038589.jpg'
+import reelCover1155137693918511 from '../assets/images/reels/1155137693918511.jpg'
+import reelCover1164948769241002 from '../assets/images/reels/1164948769241002.jpg'
+import reelCover1461157402216718 from '../assets/images/reels/1461157402216718.jpg'
+import reelCover1093415230408255 from '../assets/images/reels/1093415230408255.jpg'
+import reelCover1139197828847298 from '../assets/images/reels/1139197828847298.jpg'
 import reelCover1680406016851672 from '../assets/images/reels/1680406016851672.jpg'
 import reelCover2383579015791551 from '../assets/images/reels/2383579015791551.jpg'
 import reelCover1818842979364024 from '../assets/images/reels/1818842979364024.jpg'
@@ -9,6 +17,7 @@ import reelCover1484135439826750 from '../assets/images/reels/1484135439826750.j
 import reelCover1443435894073407 from '../assets/images/reels/1443435894073407.jpg'
 import reelCover1180628557746539 from '../assets/images/reels/1180628557746539.jpg'
 import {
+  VIDEO_SERIES_BASE_PATH,
   INSPIRE_WELLNESS_BASE_PATH,
   INSPIRE_WELLNESS_ROUTE_META,
   buildInspireWellnessDetailPath,
@@ -22,6 +31,7 @@ import {
 import type { ContactTopicId } from './contactForm'
 
 export {
+  VIDEO_SERIES_BASE_PATH,
   INSPIRE_WELLNESS_BASE_PATH,
   buildInspireWellnessDetailPath,
   dedupeInspireWellnessBatches,
@@ -40,6 +50,14 @@ export interface InspireWellnessEpisode extends InspireWellnessRouteMeta {
  * Bảng ánh xạ ảnh bìa cục bộ theo mã `reelId`.
  */
 export const REEL_COVER_BY_ID: Readonly<Record<string, string>> = {
+  '1649347879989400': reelCover1649347879989400,
+  '1608344157637378': reelCover1608344157637378,
+  '1158906777038589': reelCover1158906777038589,
+  '1155137693918511': reelCover1155137693918511,
+  '1164948769241002': reelCover1164948769241002,
+  '1461157402216718': reelCover1461157402216718,
+  '1093415230408255': reelCover1093415230408255,
+  '1139197828847298': reelCover1139197828847298,
   '1680406016851672': reelCover1680406016851672,
   '2383579015791551': reelCover2383579015791551,
   '1818842979364024': reelCover1818842979364024,
@@ -52,16 +70,31 @@ export const REEL_COVER_BY_ID: Readonly<Record<string, string>> = {
   '1180628557746539': reelCover1180628557746539,
 }
 
-export const INSPIRE_WELLNESS_PAGE_COPY = {
-  heading: 'Inspire Wellness',
-  intro: 'Video ngắn từ Khánh Ly về dinh dưỡng và chăm sóc sức khỏe chủ động.',
+export const VIDEO_SERIES_PAGE_COPY = {
+  heading: 'Video Series',
+  intro: 'Video từ Khánh Ly về sức khỏe chủ động, kinh doanh và khởi nghiệp.',
   cardActionHint: 'Xem chi tiết',
-  backToLibraryLabel: 'Quay lại Inspire Wellness',
+  backToListLabel: 'Quay lại Video Series',
+  detailPrimaryCtaLabel: 'Trao đổi với Khánh Ly',
+} as const
+
+export const INSPIRE_WELLNESS_PAGE_COPY = {
+  eyebrow: 'Inspire Wellness',
+  heading: 'Inspire Wellness',
+  intro:
+    'Chia sẻ kiến thức dinh dưỡng và tư vấn 1:1 cho những ai muốn chủ động chăm sóc sức khỏe cùng Nguyễn Khánh Ly.',
+  statusNote:
+    'Nội dung chi tiết về chương trình đồng hành và tư vấn sức khỏe đang được cập nhật.',
+  primaryCtaLabel: 'Nhận tư vấn sức khỏe',
+  primaryCtaTopic: 'cham-soc-tu-van-suc-khoe' as ContactTopicId,
+  secondaryCtaLabel: 'Xem Video Series',
+  cardActionHint: 'Xem chi tiết',
+  backToLibraryLabel: 'Quay lại Video Series',
   watchOnFacebookLabel: 'Xem trên Facebook',
   watchOnFacebookHint: 'Nếu trình duyệt chặn khung nhúng, bạn có thể mở trực tiếp trên Facebook:',
   notFoundHeading: 'Không tìm thấy video này',
   notFoundDescription:
-    'Đường dẫn có thể đã thay đổi. Mời bạn quay lại thư viện Inspire Wellness để chọn tập khác.',
+    'Đường dẫn có thể đã thay đổi. Mời bạn quay lại trang Video Series để chọn tập khác.',
 } as const
 
 export interface InspireWellnessCompanionConfig {

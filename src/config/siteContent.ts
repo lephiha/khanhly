@@ -13,12 +13,15 @@ import eventPlaceholder04 from '../assets/images/event-placeholder-04.jpg'
 import fitxLogo from '../assets/images/fitx-logo.png'
 import { buildContactHref } from '../composables/useContactNavigation'
 import type { ContactTopicId } from './contactForm'
+import { HERO_PORTRAIT } from './heroPortrait'
 import {
+  VIDEO_SERIES_BASE_PATH,
   INSPIRE_WELLNESS_BASE_PATH,
   INSPIRE_WELLNESS_EPISODES,
   type InspireWellnessEpisode,
 } from './inspireWellness'
 import { INSPIRE_WEALTH_BASE_PATH } from './inspireWealth'
+import { BLOG_BASE_PATH } from './blogRoutes'
 
 export interface NavDestination {
   id: string
@@ -148,6 +151,8 @@ export interface MediaChannelItem {
   logoHeight?: number
 }
 
+export const ABOUT_BASE_PATH = '/ve-khanh-ly/'
+
 export const SITE_BRAND = {
   fullName: 'Nguyễn Khánh Ly',
   surname: 'Nguyễn',
@@ -156,13 +161,18 @@ export const SITE_BRAND = {
 } as const
 
 /**
- * Menu chính 3 tab: Về Khánh Ly (Trang chủ), Inspire Wellness (Thư viện), Inspire Wealth (Trang mới).
+ * Menu chính 5 tab: Về Khánh Ly (Trang chủ), Video Series, Inspire Wellness, Inspire Wealth, Blog.
  */
 export const NAV_DESTINATIONS: NavDestination[] = [
   {
     id: 'about',
     label: 'Về Khánh Ly',
     href: '/',
+  },
+  {
+    id: 'video-series',
+    label: 'Video Series',
+    href: VIDEO_SERIES_BASE_PATH,
   },
   {
     id: 'inspire-wellness',
@@ -174,23 +184,40 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     label: 'Inspire Wealth',
     href: INSPIRE_WEALTH_BASE_PATH,
   },
+  {
+    id: 'blog',
+    label: 'Blog',
+    href: BLOG_BASE_PATH,
+  },
 ]
 
 export const HERO_CONTENT = {
   title: 'NGUYỄN KHÁNH LY',
-  roleLine: 'Doanh nhân – ThS. Dược sĩ – Cố vấn – HLV',
+  roleLine: 'Doanh nhân – ThS. Dược sĩ – Cố vấn – Nhà đào tạo',
+  description:
+    'Tôi đồng hành cùng những người muốn chủ động chăm sóc sức khỏe và những người đang xây dựng mô hình kinh doanh trong lĩnh vực này.',
+  primaryCta: {
+    label: 'Tìm hiểu về sức khỏe',
+    href: INSPIRE_WELLNESS_BASE_PATH,
+  },
+  secondaryCta: {
+    label: 'Tìm hiểu về khởi nghiệp',
+    href: INSPIRE_WEALTH_BASE_PATH,
+  },
 } as const
 
 export const VIDEO_SERIES_SECTION = {
   id: 'video-series',
-  heading: 'Inspire Wellness',
+  heading: 'Series video Inspire',
   readyActionLabel: 'Xem chi tiết video',
+  allVideosLabel: 'Xem tất cả video',
+  allVideosHref: VIDEO_SERIES_BASE_PATH,
   prevLabel: 'Reel trước',
   nextLabel: 'Reel tiếp theo',
   pauseLabel: 'Tạm dừng tự trượt',
   resumeLabel: 'Tiếp tục tự trượt',
   missingCoverBadge: 'Đang cập nhật bìa',
-  autoAdvanceMs: 4000,
+  autoAdvanceMs: 2000,
 } as const
 
 /**
@@ -198,11 +225,146 @@ export const VIDEO_SERIES_SECTION = {
  */
 export const VIDEO_SERIES: VideoSeriesItem[] = INSPIRE_WELLNESS_EPISODES
 
+export type AboutBadgeIcon = 'entrepreneur' | 'pharmacist' | 'advisor' | 'trainer'
+
+export interface AboutBadgeItem {
+  id: string
+  label: string
+  icon: AboutBadgeIcon
+}
+
+export interface AboutParagraphItem {
+  id: string
+  leadStrong?: string
+  text: string
+}
+
+export const ABOUT_SECTION = {
+  id: 'gioi-thieu',
+  eyebrow: 'VỀ KHÁNH LY',
+  heading: 'Đồng hành chăm sóc sức khỏe và cố vấn khởi nghiệp',
+  paragraphs: [
+    {
+      id: 'intro',
+      text: 'Tôi là Nguyễn Khánh Ly – Doanh nhân, ThS. Dược sĩ, Cố vấn và Nhà đào tạo.',
+    },
+    {
+      id: 'wellness',
+      leadStrong: 'Inspire Wellness',
+      text: ' — Tôi chia sẻ kiến thức dinh dưỡng và tư vấn 1:1 cho những ai muốn chủ động chăm sóc sức khỏe.',
+    },
+    {
+      id: 'wealth',
+      leadStrong: 'Inspire Wealth',
+      text: ' — Tôi cố vấn và đào tạo cho những người muốn bắt đầu hoặc phát triển mô hình kinh doanh trong lĩnh vực sức khỏe.',
+    },
+  ] as readonly AboutParagraphItem[],
+  badges: [
+    { id: 'entrepreneur', label: 'Doanh nhân', icon: 'entrepreneur' },
+    { id: 'pharmacist', label: 'ThS. Dược sĩ', icon: 'pharmacist' },
+    { id: 'advisor', label: 'Cố vấn', icon: 'advisor' },
+    { id: 'trainer', label: 'Nhà đào tạo', icon: 'trainer' },
+  ] as readonly AboutBadgeItem[],
+  ctaLabel: 'Chi tiết về tôi',
+  pageHref: ABOUT_BASE_PATH,
+  portraitSrc: HERO_PORTRAIT.src,
+  portraitAlt: HERO_PORTRAIT.alt,
+  portraitWidth: HERO_PORTRAIT.width,
+  portraitHeight: HERO_PORTRAIT.height,
+} as const
+
+export type AboutHighlightIcon = 'experience' | 'community'
+
+export interface AboutHighlightItem {
+  id: string
+  icon: AboutHighlightIcon
+  value: string
+  label: string
+}
+
+export const ABOUT_PAGE_CONTENT = {
+  eyebrow: 'Về Khánh Ly',
+  fullName: 'Nguyễn Khánh Ly',
+  roleLine: HERO_CONTENT.roleLine,
+  bio: 'Tôi là Nguyễn Khánh Ly, doanh nhân, thạc sĩ dược sĩ, cố vấn và nhà đào tạo. Qua Inspire Wellness, tôi chia sẻ kiến thức dinh dưỡng và tư vấn 1:1 cho những người muốn chủ động chăm sóc sức khỏe. Với Inspire Wealth, tôi cố vấn và đào tạo cho những ai muốn xây dựng mô hình kinh doanh trong lĩnh vực sức khỏe.',
+  highlightsLabel: 'Điểm nổi bật của Nguyễn Khánh Ly',
+  highlights: [
+    {
+      id: 'experience',
+      icon: 'experience',
+      value: '5 năm',
+      label: 'kinh nghiệm',
+    },
+    {
+      id: 'community',
+      icon: 'community',
+      value: '5.000',
+      label: 'người được đồng hành',
+    },
+  ] as readonly AboutHighlightItem[],
+  portraitAlt: ABOUT_SECTION.portraitAlt,
+  directionsHeading: 'Hai hướng đồng hành chính',
+  healthAction: {
+    label: 'Tìm hiểu về sức khỏe',
+    href: INSPIRE_WELLNESS_BASE_PATH,
+  },
+  wealthAction: {
+    label: 'Tìm hiểu về khởi nghiệp',
+    href: INSPIRE_WEALTH_BASE_PATH,
+  },
+  contactAction: {
+    label: 'Liên hệ với Khánh Ly',
+    href: buildContactHref(),
+  },
+  backHomeLabel: 'Quay lại Trang chủ',
+  backHomeHref: '/',
+} as const
+
+export type ActionPromptCardIcon = 'health' | 'wealth'
+
+export interface ActionPromptCardItem {
+  id: 'health' | 'wealth'
+  icon: ActionPromptCardIcon
+  title: string
+  description: string
+  ctaLabel: string
+  href: string
+}
+
+export const ACTION_PROMPT_SECTION = {
+  id: 'dong-hanh',
+  heading: 'Bạn muốn Khánh Ly đồng hành về điều gì?',
+  cards: [
+    {
+      id: 'health',
+      icon: 'health',
+      title: 'Chăm sóc sức khỏe',
+      description:
+        'Bạn khó duy trì thói quen ăn uống hoặc chưa biết bắt đầu từ đâu để kiểm soát cân nặng? Tìm hiểu các gói tư vấn 1:1 cùng Khánh Ly để chọn hướng chăm sóc phù hợp với mục tiêu và lịch sinh hoạt của bạn.',
+      ctaLabel: 'Khám phá Inspire Wellness',
+      href: INSPIRE_WELLNESS_BASE_PATH,
+    },
+    {
+      id: 'wealth',
+      icon: 'wealth',
+      title: 'Cố vấn khởi nghiệp',
+      description:
+        'Bạn có ý tưởng kinh doanh trong lĩnh vực sức khỏe nhưng chưa rõ nên phục vụ ai, thử dịch vụ nào trước hoặc vận hành ra sao? Tìm hiểu cách Khánh Ly cố vấn và đào tạo qua Inspire Wealth.',
+      ctaLabel: 'Khám phá Inspire Wealth',
+      href: INSPIRE_WEALTH_BASE_PATH,
+    },
+  ] as readonly ActionPromptCardItem[],
+  contactAction: {
+    label: 'Liên hệ với Khánh Ly',
+    href: buildContactHref(),
+  },
+} as const
+
 export const ON_STAGE_SECTION = {
   id: 'on-stage',
-  heading: 'Dinh dưỡng và Khởi nghiệp',
+  heading: 'Sức khỏe và Khởi nghiệp',
   subtitle:
-    'Khánh Ly chia sẻ về dinh dưỡng hằng ngày và đồng hành cùng người xây dựng mô hình kinh doanh trong lĩnh vực sức khỏe chủ động.',
+    'Khánh Ly chia sẻ về chăm sóc sức khỏe chủ động và đồng hành cùng những người muốn khởi nghiệp trong lĩnh vực sức khỏe.',
   moreLabel: 'Xem thêm trên Facebook',
   moreFacebookUrl: null as string | null,
   placeholderBadge: 'Ảnh minh họa',
