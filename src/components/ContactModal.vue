@@ -13,6 +13,10 @@ const {
   isContactModalOpen,
   modalTopicIntent,
   modalPackageIntent,
+  modalMessagePrefill,
+  modalShowPreferredTime,
+  modalTitleOverride,
+  modalIntroOverride,
   modalOpenRevision,
 } = useContactNavigation()
 
@@ -177,10 +181,10 @@ onBeforeUnmount(() => {
         <div class="contact-modal__heading-group">
           <span class="contact-modal__rule" aria-hidden="true"></span>
           <h2 id="contact-modal-title" class="contact-modal__title">
-            {{ CONTACT_MODAL_COPY.title }}
+            {{ modalTitleOverride || CONTACT_MODAL_COPY.title }}
           </h2>
           <p id="contact-modal-intro" class="contact-modal__intro">
-            {{ CONTACT_MODAL_COPY.intro }}
+            {{ modalIntroOverride || CONTACT_MODAL_COPY.intro }}
           </p>
         </div>
 
@@ -201,6 +205,8 @@ onBeforeUnmount(() => {
           id-prefix="contact-modal"
           :topic-intent="modalTopicIntent"
           :package-intent="modalPackageIntent"
+          :message-prefill="modalMessagePrefill"
+          :show-preferred-time="modalShowPreferredTime"
           :intent-revision="modalOpenRevision"
           variant="embedded"
         />

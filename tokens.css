@@ -74,6 +74,19 @@
   --color-status-success-bg: oklch(96.8% 0.018 155);
   --color-status-success-border: oklch(82% 0.048 155);
 
+  /* Sunlit cream & soft solar gold tokens for Nắng Wellness booking flow */
+  --color-sun-cream: oklch(98% 0.016 88);
+  --color-sun-soft: oklch(94.8% 0.044 85);
+  --color-sun-active: oklch(88% 0.095 82);
+  --color-sun-border: oklch(78% 0.072 78);
+  --color-sun-ink: oklch(30% 0.055 62);
+  --scrim-nang-hero-banner: linear-gradient(
+    96deg,
+    oklch(17% 0.024 45 / 0.84) 0%,
+    oklch(20% 0.022 48 / 0.68) 54%,
+    oklch(22% 0.018 52 / 0.34) 100%
+  );
+
   /* Subtle elevation shadows (whisper / hairline, never coloured glow) */
   --shadow-whisper: 0 12px 32px oklch(22% 0.015 350 / 0.06);
   --shadow-card: 0 6px 20px oklch(20% 0.01 350 / 0.08);

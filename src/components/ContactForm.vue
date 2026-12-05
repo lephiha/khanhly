@@ -13,6 +13,7 @@ import {
   CONTACT_DIRECT_INFO,
   CONTACT_SECTION_COPY,
   CONTACT_TOPIC_OPTIONS,
+  NANG_BOOKING_MODAL_COPY,
   buildComposedZaloMessage,
   buildPackageInquiryPrefill,
   isValidContactTopic,
@@ -31,6 +32,8 @@ const props = withDefaults(
     idPrefix?: string
     topicIntent?: ContactTopicId | ''
     packageIntent?: string
+    messagePrefill?: string
+    showPreferredTime?: boolean
     intentRevision?: number
     variant?: 'card' | 'embedded'
   }>(),
@@ -38,6 +41,8 @@ const props = withDefaults(
     idPrefix: 'contact',
     topicIntent: '',
     packageIntent: '',
+    messagePrefill: '',
+    showPreferredTime: false,
     intentRevision: 0,
     variant: 'card',
   }
@@ -50,11 +55,13 @@ const form = reactive<{
   name: string
   contact: string
   topic: ContactTopicId | ''
+  preferredTime: string
   message: string
 }>({
   name: '',
   contact: '',
   topic: '',
+  preferredTime: '',
   message: '',
 })
 
@@ -206,6 +213,7 @@ async function handleSubmit() {
     name: form.name,
     contact: form.contact,
     topicLabel: getSelectedTopicLabel(form.topic),
+    preferredTime: props.showPreferredTime ? form.preferredTime : '',
     message: form.message,
   })
 
@@ -227,8 +235,13 @@ async function handleSubmit() {
 }
 
 watch(
-  [() => props.topicIntent, () => props.packageIntent, () => props.intentRevision],
-  ([nextTopic, nextPackage, rev]) => {
+  [
+    () => props.topicIntent,
+    () => props.packageIntent,
+    () => props.messagePrefill,
+    () => props.intentRevision,
+  ],
+  ([nextTopic, nextPackage, nextMessagePrefill, rev]) => {
     if (rev > 0) {
       zaloState.value = null
       touched.name = false
@@ -251,20 +264,24 @@ watch(
     }
 
     const cleanPackage = (nextPackage ?? '').trim()
+    const cleanPrefill = (nextMessagePrefill ?? '').trim()
+    const resolvedPrefill = cleanPackage
+      ? buildPackageInquiryPrefill(cleanPackage)
+      : cleanPrefill
     const currentTrimmed = form.message.trim()
 
-    if (cleanPackage) {
-      const prefill = buildPackageInquiryPrefill(cleanPackage)
+    if (resolvedPrefill) {
       if (!currentTrimmed || currentTrimmed === lastAutoPrefilledMessage) {
-        form.message = prefill
+        form.message = resolvedPrefill
       } else if (
+        cleanPackage &&
         lastPackageName &&
         cleanPackage !== lastPackageName &&
         form.message.includes(lastPackageName)
       ) {
         form.message = form.message.replace(lastPackageName, cleanPackage)
       }
-      lastAutoPrefilledMessage = prefill
+      lastAutoPrefilledMessage = resolvedPrefill
       lastPackageName = cleanPackage
       errors.message = ''
     } else if (rev > 0 && currentTrimmed === lastAutoPrefilledMessage) {
@@ -422,6 +439,25 @@ defineExpose({
           />
           <span>{{ errors.topic }}</span>
         </template>
+      </p>
+    </div>
+
+    <!-- Thời gian mong muốn (hiển thị khi mở form yêu cầu đặt lịch Nắng Wellness) -->
+    <div v-if="showPreferredTime" class="contact-field">
+      <label class="contact-field__label" :for="fieldId('preferred-time')">
+        {{ CONTACT_SECTION_COPY.fields.preferredTimeLabel }}
+      </label>
+      <input
+        :id="fieldId('preferred-time')"
+        v-model="form.preferredTime"
+        type="text"
+        name="preferredTime"
+        class="contact-field__control contact-field__control--single"
+        :placeholder="CONTACT_SECTION_COPY.fields.preferredTimePlaceholder"
+        @input="handleInput('message')"
+      />
+      <p class="contact-field__hint" data-booking-status-note="true">
+        {{ NANG_BOOKING_MODAL_COPY.statusNote }}
       </p>
     </div>
 
@@ -690,6 +726,14 @@ defineExpose({
 
 .contact-field__feedback-icon {
   flex-shrink: 0;
+}
+
+.contact-field__hint {
+  margin: var(--space-3xs) 0 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-muted);
 }
 
 .contact-form__footer {

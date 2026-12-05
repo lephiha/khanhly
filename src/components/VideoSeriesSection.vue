@@ -398,8 +398,6 @@ onBeforeUnmount(() => {
     class="video-series"
     aria-labelledby="video-series-heading"
   >
-    <div class="video-series__curtain" aria-hidden="true"></div>
-
     <div class="container video-series__inner">
       <header class="video-series__head">
         <h2 id="video-series-heading" class="video-series__title">
@@ -532,38 +530,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .video-series {
-  --vs-lift-max: -0.625rem;
   position: relative;
-  z-index: calc(var(--z-base) + 1);
-  background: var(--color-surface-bright);
-  padding-block: clamp(2.5rem, 4vw, 3.25rem) clamp(2.25rem, 3.5vw, 3rem);
-  scroll-margin-top: calc(var(--header-height) + 0.625rem + var(--space-2xs));
-}
-
-/* Tấm nền sáng trượt lên che dần mép dưới Hero, đi cùng nhịp với tiêu đề và dải thumbnail */
-.video-series__curtain {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+  z-index: var(--z-base);
   background: var(--color-surface-bright);
   border-top: var(--rule-hairline);
-  transform: translate3d(
-    0,
-    calc(var(--hero-handoff-p, 0) * var(--vs-lift-max, 0px)),
-    0
-  );
-  will-change: transform;
-  pointer-events: none;
-}
-
-.video-series__curtain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  box-shadow: var(--shadow-sheet-overlap);
-  clip-path: inset(-4rem 0 100% 0);
-  opacity: var(--hero-handoff-p, 0);
-  pointer-events: none;
+  padding-block: clamp(2.75rem, 4.5vw, 3.75rem) clamp(2.5rem, 4vw, 3.5rem);
+  scroll-margin-top: calc(var(--header-height) + var(--space-xs));
 }
 
 .video-series__inner {
@@ -573,43 +545,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   gap: clamp(1.5rem, 2.5vw, 2rem);
-  transform: translate3d(
-    0,
-    calc(var(--hero-handoff-p, 0) * var(--vs-lift-max, 0px)),
-    0
-  );
-  will-change: transform;
-}
-
-@media (min-width: 44rem) {
-  .video-series {
-    --vs-lift-max: -0.875rem;
-    scroll-margin-top: calc(var(--header-height) + 0.875rem + var(--space-2xs));
-  }
-}
-
-@media (min-width: 60rem) {
-  .video-series {
-    --vs-lift-max: -1.5rem;
-    scroll-margin-top: calc(var(--header-height) + 1.5rem + var(--space-2xs));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .video-series {
-    --vs-lift-max: 0px;
-    scroll-margin-top: calc(var(--header-height) + var(--space-xs));
-  }
-
-  .video-series__curtain,
-  .video-series__inner {
-    transform: none !important;
-    will-change: auto;
-  }
-
-  .video-series__curtain::after {
-    display: none;
-  }
 }
 
 .video-series__head {

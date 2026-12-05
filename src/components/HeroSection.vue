@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
 import { HERO_PORTRAIT } from '../config/heroPortrait'
-import { HERO_CONTENT } from '../config/siteContent'
+import { HERO_CONTENT, type HeroBrandPillItem } from '../config/siteContent'
 import { navigateApp } from '../composables/useAppRouter'
 
 const portraitVars = computed(() => ({
@@ -13,6 +13,18 @@ const portraitVars = computed(() => ({
   '--portrait-ratio-desktop': HERO_PORTRAIT.crop.desktopAspectRatio,
   '--portrait-ratio-mobile': HERO_PORTRAIT.crop.mobileAspectRatio,
 }))
+
+const activePendingBrand = ref<HeroBrandPillItem | null>(null)
+
+function hasDedicatedBrandPage(
+  brand: HeroBrandPillItem
+): brand is HeroBrandPillItem & { href: string } {
+  return typeof brand.href === 'string' && brand.href.trim().length > 0
+}
+
+function handlePendingBrandClick(brand: HeroBrandPillItem) {
+  activePendingBrand.value = activePendingBrand.value?.id === brand.id ? null : brand
+}
 </script>
 
 <template>
@@ -41,12 +53,49 @@ const portraitVars = computed(() => ({
           {{ HERO_CONTENT.title }}
         </h1>
 
-        <p class="hero__role reveal" style="--i: 2">
-          {{ HERO_CONTENT.roleLine }}
+        <div class="hero__founder-row reveal" style="--i: 2">
+          <span class="hero__founder-label">{{ HERO_CONTENT.founderLabel }}</span>
+          <div class="hero__brand-pills">
+            <template v-for="brand in HERO_CONTENT.founderBrands" :key="brand.id">
+              <a
+                v-if="hasDedicatedBrandPage(brand)"
+                class="hero-brand-pill"
+                :href="brand.href"
+                :data-hero-brand="brand.id"
+                @click="navigateApp(brand.href, $event)"
+              >
+                <span>{{ brand.label }}</span>
+              </a>
+
+              <button
+                v-else
+                type="button"
+                class="hero-brand-pill"
+                :class="{ 'is-selected': activePendingBrand?.id === brand.id }"
+                :data-hero-brand="brand.id"
+                :data-planned-href="brand.plannedHref"
+                data-connection="pending"
+                :aria-expanded="activePendingBrand?.id === brand.id ? 'true' : 'false'"
+                @click="handlePendingBrandClick(brand)"
+              >
+                <span>{{ brand.label }}</span>
+              </button>
+            </template>
+          </div>
+        </div>
+
+        <p
+          v-if="activePendingBrand"
+          class="hero__brand-note"
+          data-hero-brand-note="true"
+          role="status"
+          aria-live="polite"
+        >
+          {{ activePendingBrand.pendingStatusMessage }}
         </p>
 
-        <p class="hero__desc reveal" style="--i: 3">
-          {{ HERO_CONTENT.description }}
+        <p class="hero__role reveal" style="--i: 3">
+          {{ HERO_CONTENT.roleLine }}
         </p>
 
         <div class="hero__actions reveal" style="--i: 4">
@@ -182,24 +231,81 @@ const portraitVars = computed(() => ({
   min-width: 0;
 }
 
+.hero__founder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  min-width: 0;
+}
+
+.hero__founder-label {
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 3.6vw, 1.3125rem);
+  font-weight: 500;
+  font-variation-settings: 'opsz' 48, 'SOFT' 25;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--color-brand-given);
+}
+
+.hero__brand-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.hero-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.375rem;
+  padding: 0.375rem 0.9375rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface-white);
+  color: var(--color-brand-given);
+  box-shadow: var(--edge-highlight);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.hero-brand-pill.is-selected {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.hero__brand-note {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+  max-width: 48ch;
+}
+
 .hero__role {
   margin: 0;
   font-family: var(--font-body);
-  font-size: clamp(0.875rem, 3.2vw, 1.0625rem);
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--color-brand-given);
-  max-width: 44ch;
-  overflow-wrap: break-word;
-}
-
-.hero__desc {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: clamp(0.9375rem, 3vw, 1rem);
-  line-height: 1.58;
+  font-size: clamp(0.875rem, 3vw, 1rem);
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--color-ink-2);
-  max-width: 52ch;
+  max-width: 48ch;
+  overflow-wrap: break-word;
 }
 
 .hero__actions {
@@ -265,6 +371,13 @@ const portraitVars = computed(() => ({
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .hero-brand-pill:hover {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+    transform: translateY(-1px);
+  }
+
   .hero-btn--primary:hover {
     background: var(--color-accent-hover);
     border-color: var(--color-accent-hover);
@@ -282,6 +395,7 @@ const portraitVars = computed(() => ({
   }
 }
 
+.hero-brand-pill:active,
 .hero-btn:active {
   transform: translateY(0);
 }
@@ -384,17 +498,21 @@ const portraitVars = computed(() => ({
     color: var(--color-ink);
   }
 
-  .hero__role {
-    font-size: clamp(1.0625rem, 0.45vw + 0.9rem, 1.25rem);
-    font-weight: 600;
-    line-height: 1.5;
-    max-width: none;
+  .hero__founder-label {
+    font-size: clamp(1.1875rem, 0.75vw + 0.95rem, 1.4375rem);
+    line-height: 1.3;
   }
 
-  .hero__desc {
-    font-size: clamp(1rem, 0.35vw + 0.92rem, 1.125rem);
-    line-height: 1.65;
-    max-width: 50ch;
+  .hero-brand-pill {
+    min-height: 2.375rem;
+    padding: 0.4375rem 1rem;
+    font-size: var(--text-sm);
+  }
+
+  .hero__role {
+    font-size: clamp(0.96875rem, 0.3vw + 0.88rem, 1.09375rem);
+    line-height: 1.55;
+    max-width: none;
   }
 
   .hero__actions {
@@ -436,6 +554,12 @@ const portraitVars = computed(() => ({
 @media (prefers-reduced-motion: reduce) {
   .hero::after {
     display: none;
+  }
+
+  .hero-brand-pill,
+  .hero-btn,
+  .hero-btn__icon {
+    transition: none;
   }
 
   .hero__figure {

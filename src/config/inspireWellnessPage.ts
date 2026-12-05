@@ -5,9 +5,18 @@ import {
   type InspireWellnessEpisode,
 } from './inspireWellness'
 import { VIDEO_SERIES_BASE_PATH } from './inspireWellnessRoutes'
+import { NANG_WELLNESS_BOOKING_HREF } from './nangWellness'
 
+export type WellnessFatigueIcon = 'neck' | 'back' | 'relax'
 export type WellnessChallengeIcon = 'schedule' | 'cycle' | 'compass'
 export type WellnessDirectionIcon = 'fatloss' | 'endocrine' | 'metabolism' | 'detox'
+
+export interface WellnessFatigueCard {
+  id: string
+  icon: WellnessFatigueIcon
+  title: string
+  description: string
+}
 
 export interface WellnessChallengeCard {
   id: string
@@ -115,6 +124,48 @@ export const INSPIRE_WELLNESS_LANDING_CONTENT = {
     leadLine: 'Tư vấn dinh dưỡng và chăm sóc sức khỏe 1:1 cùng Dược sĩ Khánh Ly',
     ctaLabel: 'Xem các gói chăm sóc',
     ctaHref: `#${WELLNESS_PACKAGES_SECTION_ID}`,
+  },
+
+  fatigue: {
+    id: 'cang-moi-co-the',
+    heading: 'Bạn thường thấy cơ thể căng mỏi ở đâu?',
+    items: [
+      {
+        id: 'neck-shoulder-tension',
+        icon: 'neck',
+        title: 'Căng mỏi cổ, vai, gáy',
+        description:
+          'Cuối ngày làm việc, bạn hay thấy vai nặng, cổ căng và muốn dành chút thời gian để thư giãn.',
+      },
+      {
+        id: 'back-body-fatigue',
+        icon: 'back',
+        title: 'Lưng và cơ thể nhức mỏi',
+        description:
+          'Sau một ngày ngồi lâu, đứng nhiều hoặc di chuyển liên tục, cơ thể bạn thường thấy mỏi và khó thả lỏng.',
+      },
+      {
+        id: 'hard-to-unwind',
+        icon: 'relax',
+        title: 'Khó thư giãn sau một ngày bận rộn',
+        description:
+          'Bạn muốn có một khoảng thời gian yên tĩnh để nghỉ ngơi và chăm sóc bản thân.',
+      },
+    ] as readonly WellnessFatigueCard[],
+  },
+
+  nangSpace: {
+    id: 'den-voi-nang-wellness',
+    eyebrow: 'KHÔNG GIAN DƯỠNG SINH & THƯ GIÃN',
+    heading: 'Đến với Nắng Wellness',
+    description:
+      'Nắng Wellness là không gian dưỡng sinh và thư giãn dành cho những ai muốn dành thời gian nghỉ ngơi và chăm sóc bản thân. Bạn có thể xem trước không gian, tìm hiểu trải nghiệm và hẹn một buổi ghé Nắng.',
+    ctaLabel: 'Đặt lịch tại Nắng Wellness',
+    ctaHref: NANG_WELLNESS_BOOKING_HREF,
+    imageSrc: '/nangwellness/space2.png',
+    imageAlt: 'Không gian đón tiếp và thư giãn sáng tự nhiên tại Nắng Wellness',
+    imageWidth: 590,
+    imageHeight: 369,
   },
 
   challenges: {

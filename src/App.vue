@@ -6,6 +6,10 @@ import InspireWellnessLibraryView from './components/InspireWellnessLibraryView.
 import InspireWellnessView from './components/InspireWellnessView.vue'
 import InspireWellnessDetailView from './components/InspireWellnessDetailView.vue'
 import InspireWealthView from './components/InspireWealthView.vue'
+import InspireWealthFitxView from './components/InspireWealthFitxView.vue'
+import InspireWealthNangView from './components/InspireWealthNangView.vue'
+import InspireWealthBusinessView from './components/InspireWealthBusinessView.vue'
+import NangWellnessView from './components/NangWellnessView.vue'
 import AboutDetailView from './components/AboutDetailView.vue'
 import BlogListView from './components/BlogListView.vue'
 import BlogDetailView from './components/BlogDetailView.vue'
@@ -28,6 +32,10 @@ const { currentRoute } = useAppRouter()
     :slug="currentRoute.slug"
   />
   <InspireWealthView v-else-if="currentRoute.name === 'inspire-wealth'" />
+  <InspireWealthFitxView v-else-if="currentRoute.name === 'inspire-wealth-fitx'" />
+  <InspireWealthNangView v-else-if="currentRoute.name === 'inspire-wealth-nang'" />
+  <InspireWealthBusinessView v-else-if="currentRoute.name === 'inspire-wealth-business'" />
+  <NangWellnessView v-else-if="currentRoute.name === 'nang-wellness'" />
   <BlogListView v-else-if="currentRoute.name === 'blog'" />
   <BlogDetailView
     v-else-if="currentRoute.name === 'blog-detail'"

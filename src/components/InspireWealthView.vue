@@ -7,6 +7,7 @@ import {
   type InspireWealthPillarItem,
 } from '../config/inspireWealth'
 import { openContactModal } from '../composables/useContactNavigation'
+import { navigateApp } from '../composables/useAppRouter'
 
 const PILLAR_ICON_MAP: Record<InspireWealthPillarIcon, Component> = {
   business: Compass,
@@ -55,8 +56,20 @@ function handleBusinessContactClick(event: MouseEvent) {
             :key="pillar.id"
             class="wealth-pillars__item"
           >
-            <article class="wealth-card" :data-wealth-card="pillar.id">
+            <a
+              class="wealth-card"
+              :href="pillar.detailHref"
+              :data-wealth-card="pillar.id"
+              @click="navigateApp(pillar.detailHref, $event)"
+            >
               <figure v-if="hasPhoto(pillar)" class="wealth-card__media">
+                <span
+                  v-if="pillar.badge"
+                  class="wealth-card__badge"
+                  :data-wealth-badge="pillar.id"
+                >
+                  {{ pillar.badge }}
+                </span>
                 <img
                   class="wealth-card__img"
                   :src="pillar.imageSrc"
@@ -88,9 +101,16 @@ function handleBusinessContactClick(event: MouseEvent) {
                   />
                 </span>
                 <h2 class="wealth-card__title">{{ pillar.title }}</h2>
+                <p
+                  v-if="pillar.highlight"
+                  class="wealth-card__highlight"
+                  :data-wealth-highlight="pillar.id"
+                >
+                  {{ pillar.highlight }}
+                </p>
                 <p class="wealth-card__desc">{{ pillar.description }}</p>
               </div>
-            </article>
+            </a>
           </li>
         </ul>
 
@@ -207,9 +227,23 @@ function handleBusinessContactClick(event: MouseEvent) {
   box-shadow: var(--shadow-card), var(--edge-highlight);
   overflow: hidden;
   min-width: 0;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+
+.wealth-card:focus-visible {
+  outline: 2.5px solid var(--color-brand-given);
+  outline-offset: 3px;
+  border-color: var(--color-brand-given);
 }
 
 .wealth-card__media {
+  position: relative;
   margin: 0;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -219,11 +253,32 @@ function handleBusinessContactClick(event: MouseEvent) {
   flex-shrink: 0;
 }
 
+.wealth-card__badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(51, 21, 31, 0.14);
+  box-shadow: 0 4px 12px rgba(24, 16, 20, 0.14);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink);
+  backdrop-filter: blur(6px);
+}
+
 .wealth-card__img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform var(--dur-short) var(--ease-out);
 }
 
 .wealth-card__brand-frame {
@@ -294,6 +349,18 @@ function handleBusinessContactClick(event: MouseEvent) {
   line-height: 1.26;
   letter-spacing: -0.018em;
   color: var(--color-ink);
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.wealth-card__highlight {
+  margin: 0 0 var(--space-2xs);
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 0.45vw + 0.925rem, 1.25rem);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 48, 'SOFT' 25;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--color-brand-given);
 }
 
 .wealth-card__desc {
@@ -354,6 +421,20 @@ function handleBusinessContactClick(event: MouseEvent) {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .wealth-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-brand-given);
+    box-shadow: 0 14px 30px rgba(51, 21, 31, 0.1), var(--edge-highlight);
+  }
+
+  .wealth-card:hover .wealth-card__img {
+    transform: scale(1.025);
+  }
+
+  .wealth-card:hover .wealth-card__title {
+    color: var(--color-brand-given);
+  }
+
   .wealth-cta:hover {
     background: var(--color-accent-hover);
     border-color: var(--color-accent-hover);
@@ -385,6 +466,9 @@ function handleBusinessContactClick(event: MouseEvent) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .wealth-card,
+  .wealth-card__img,
+  .wealth-card__title,
   .wealth-cta,
   .wealth-cta__icon {
     transition: none;

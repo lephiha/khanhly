@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import HeroSection from './HeroSection.vue'
-import VideoSeriesSection from './VideoSeriesSection.vue'
 import AboutSection from './AboutSection.vue'
+import VideoSeriesSection from './VideoSeriesSection.vue'
 import OnStageSection from './OnStageSection.vue'
 import TalksSection from './TalksSection.vue'
 import ActionPromptSection from './ActionPromptSection.vue'
@@ -19,8 +19,8 @@ useHeroVideoHandoff(mainRef)
 <template>
   <main id="main-content" ref="mainRef">
     <HeroSection />
-    <VideoSeriesSection />
     <AboutSection />
+    <VideoSeriesSection />
     <OnStageSection />
     <TalksSection />
     <ActionPromptSection />

@@ -31,20 +31,26 @@ export interface ComposeZaloMessageInput {
   name: string
   contact: string
   topicLabel: string
+  preferredTime?: string
   message: string
 }
 
 /**
- * Ghép họ tên, số điện thoại/Zalo, chủ đề và lời nhắn thành văn bản thuần để dán vào Zalo.
+ * Ghép họ tên, số điện thoại/Zalo, chủ đề, thời gian mong muốn (nếu có) và lời nhắn thành văn bản thuần để dán vào Zalo.
  * Không gắn dữ liệu người dùng vào URL.
  */
 export function buildComposedZaloMessage(input: ComposeZaloMessageInput): string {
-  return [
+  const lines = [
     `Họ tên: ${input.name.trim()}`,
     `Số điện thoại / Zalo: ${input.contact.trim()}`,
     `Chủ đề: ${input.topicLabel.trim()}`,
-    `Lời nhắn: ${input.message.trim()}`,
-  ].join('\n')
+  ]
+  const preferredTime = input.preferredTime?.trim()
+  if (preferredTime) {
+    lines.push(`Thời gian mong muốn: ${preferredTime}`)
+  }
+  lines.push(`Lời nhắn: ${input.message.trim()}`)
+  return lines.join('\n')
 }
 
 export function buildPackageInquiryPrefill(packageName: string): string {
@@ -117,11 +123,27 @@ export function buildGoogleMapsDirectionsUrl(
   return `https://www.google.com/maps/dir/?api=1&destination=${encodedDestination}${placeParam}`
 }
 
+export function buildGoogleMapsEmbedUrl(
+  info: ContactDirectInfoConfig = CONTACT_DIRECT_INFO
+): string {
+  const query = info.mapsDestinationQuery.trim() || info.addressDisplay
+  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=16&ie=UTF8&iwloc=&output=embed`
+}
+
 export const CONTACT_MODAL_COPY = {
   title: 'Trao đổi cùng Khánh Ly',
   intro:
     'Chia sẻ điều bạn đang quan tâm và để lại số điện thoại hoặc Zalo để Khánh Ly có thể liên hệ lại.',
   closeLabel: 'Đóng hộp thoại liên hệ',
+} as const
+
+export const NANG_BOOKING_MODAL_COPY = {
+  title: 'Gửi yêu cầu đặt lịch tại Nắng Wellness',
+  intro:
+    'Đây là yêu cầu đặt lịch trải nghiệm. Nắng Wellness sẽ kiểm tra khung giờ trống và liên hệ xác nhận lại cùng bạn qua Zalo hoặc điện thoại.',
+  defaultMessage: 'Tôi muốn đặt lịch trải nghiệm tại Nắng Wellness',
+  statusNote:
+    'Lưu ý: Đây là yêu cầu đặt lịch. Lịch hẹn chỉ chính thức được giữ sau khi Nắng Wellness liên hệ xác nhận với bạn.',
 } as const
 
 export const FLOATING_CONTACT_COPY = {
@@ -144,6 +166,8 @@ export const CONTACT_SECTION_COPY = {
     contactPlaceholder: 'Ví dụ: 0907 776 855',
     topicLabel: 'Chủ đề',
     topicPlaceholder: 'Chọn chủ đề trao đổi',
+    preferredTimeLabel: 'Thời gian mong muốn',
+    preferredTimePlaceholder: 'Ví dụ: Thứ 7 tuần này, khoảng 10:00 sáng',
     messageLabel: 'Lời nhắn',
     messagePlaceholder:
       'Chia sẻ ngắn về bối cảnh, thời gian dự kiến hoặc nội dung bạn muốn trao đổi...',

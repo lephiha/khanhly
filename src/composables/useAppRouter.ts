@@ -4,7 +4,17 @@ import {
   INSPIRE_WELLNESS_BASE_PATH,
   findInspireWellnessEpisodeBySlug,
 } from '../config/inspireWellness'
-import { INSPIRE_WEALTH_BASE_PATH } from '../config/inspireWealth'
+import {
+  INSPIRE_WEALTH_BASE_PATH,
+  INSPIRE_WEALTH_BUSINESS_PATH,
+  INSPIRE_WEALTH_FITX_PATH,
+  INSPIRE_WEALTH_NANG_PATH,
+} from '../config/inspireWealth'
+import {
+  NANG_WELLNESS_BASE_PATH,
+  NANG_WELLNESS_BOOKING_HREF,
+  NANG_WELLNESS_BOOKING_SECTION_ID,
+} from '../config/nangWellness'
 import { BLOG_BASE_PATH, findBlogPostMetaBySlug } from '../config/blogRoutes'
 import { ABOUT_BASE_PATH } from '../config/siteContent'
 import { syncContactIntentFromLocation } from './useContactNavigation'
@@ -16,8 +26,16 @@ export type AppRoute =
   | { name: 'inspire-wellness' }
   | { name: 'inspire-wellness-detail'; slug: string }
   | { name: 'inspire-wealth' }
+  | { name: 'inspire-wealth-fitx' }
+  | { name: 'inspire-wealth-nang' }
+  | { name: 'inspire-wealth-business' }
+  | { name: 'nang-wellness' }
   | { name: 'blog' }
   | { name: 'blog-detail'; slug: string }
+
+function isLegacyNangBookingPath(pathname: string): boolean {
+  return (pathname.replace(/\/+$/, '') || '/') === '/nang-wellness/dat-lich'
+}
 
 function parsePathname(pathname: string): AppRoute {
   const clean = pathname.replace(/\/+$/, '') || '/'
@@ -30,8 +48,20 @@ function parsePathname(pathname: string): AppRoute {
   if (clean === '/video-series') {
     return { name: 'video-series' }
   }
+  if (clean === '/inspire-wealth/fitx') {
+    return { name: 'inspire-wealth-fitx' }
+  }
+  if (clean === '/inspire-wealth/nang-wellness') {
+    return { name: 'inspire-wealth-nang' }
+  }
+  if (clean === '/inspire-wealth/hoc-kinh-doanh-online') {
+    return { name: 'inspire-wealth-business' }
+  }
   if (clean === '/inspire-wealth') {
     return { name: 'inspire-wealth' }
+  }
+  if (clean === '/nang-wellness/dat-lich' || clean === '/nang-wellness') {
+    return { name: 'nang-wellness' }
   }
   if (clean === '/blog') {
     return { name: 'blog' }
@@ -74,6 +104,22 @@ function updateDocumentTitleForRoute(route: AppRoute) {
     document.title = 'Inspire Wealth — Nguyễn Khánh Ly'
     return
   }
+  if (route.name === 'inspire-wealth-fitx') {
+    document.title = 'FitX — Inspire Wealth | Nguyễn Khánh Ly'
+    return
+  }
+  if (route.name === 'inspire-wealth-nang') {
+    document.title = 'Mô hình Nắng Wellness — Inspire Wealth | Nguyễn Khánh Ly'
+    return
+  }
+  if (route.name === 'inspire-wealth-business') {
+    document.title = 'Học kinh doanh online — Inspire Wealth | Nguyễn Khánh Ly'
+    return
+  }
+  if (route.name === 'nang-wellness') {
+    document.title = 'Nắng Wellness — Nguyễn Khánh Ly'
+    return
+  }
   if (route.name === 'inspire-wellness') {
     document.title = 'Inspire Wellness — Nguyễn Khánh Ly'
     return
@@ -104,9 +150,25 @@ let popstateBound = false
 function ensureRouterListener() {
   if (popstateBound || typeof window === 'undefined') return
   popstateBound = true
+
+  if (isLegacyNangBookingPath(window.location.pathname)) {
+    window.history.replaceState({}, '', NANG_WELLNESS_BOOKING_HREF)
+    nextTick().then(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById(NANG_WELLNESS_BOOKING_SECTION_ID)?.scrollIntoView({
+          behavior: 'instant',
+          block: 'start',
+        })
+      })
+    })
+  }
+
   updateDocumentTitleForRoute(currentRouteState.value)
 
   window.addEventListener('popstate', () => {
+    if (isLegacyNangBookingPath(window.location.pathname)) {
+      window.history.replaceState({}, '', NANG_WELLNESS_BOOKING_HREF)
+    }
     currentRouteState.value = parsePathname(window.location.pathname)
     updateDocumentTitleForRoute(currentRouteState.value)
   })
@@ -140,7 +202,9 @@ export async function navigateApp(href: string, event?: MouseEvent): Promise<voi
   event?.preventDefault()
 
   const nextRoute = parsePathname(url.pathname)
-  const targetHash = url.hash
+  const targetHash = isLegacyNangBookingPath(url.pathname)
+    ? `#${NANG_WELLNESS_BOOKING_SECTION_ID}`
+    : url.hash
 
   const normalizedPathname =
     nextRoute.name === 'home'
@@ -151,7 +215,15 @@ export async function navigateApp(href: string, event?: MouseEvent): Promise<voi
           ? VIDEO_SERIES_BASE_PATH
           : nextRoute.name === 'inspire-wealth'
             ? INSPIRE_WEALTH_BASE_PATH
-            : nextRoute.name === 'blog'
+            : nextRoute.name === 'inspire-wealth-fitx'
+              ? INSPIRE_WEALTH_FITX_PATH
+              : nextRoute.name === 'inspire-wealth-nang'
+                ? INSPIRE_WEALTH_NANG_PATH
+                : nextRoute.name === 'inspire-wealth-business'
+                  ? INSPIRE_WEALTH_BUSINESS_PATH
+                  : nextRoute.name === 'nang-wellness'
+                    ? NANG_WELLNESS_BASE_PATH
+                    : nextRoute.name === 'blog'
               ? BLOG_BASE_PATH
               : nextRoute.name === 'blog-detail'
                 ? `${BLOG_BASE_PATH}${nextRoute.slug}/`

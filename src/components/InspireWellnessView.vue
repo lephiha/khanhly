@@ -9,9 +9,11 @@ import {
   Compass,
   HeartPulse,
   Leaf,
+  Moon,
   Play,
   RefreshCw,
   Scale,
+  Sun,
 } from 'lucide-vue-next'
 import {
   INSPIRE_WELLNESS_LANDING_CONTENT,
@@ -22,10 +24,17 @@ import {
   type WellnessChallengeIcon,
   type WellnessDirectionIcon,
   type WellnessDirectionItem,
+  type WellnessFatigueIcon,
 } from '../config/inspireWellnessPage'
 import type { InspireWellnessEpisode } from '../config/inspireWellness'
 import { buildHomeContactHref, openContactModal } from '../composables/useContactNavigation'
 import { navigateApp } from '../composables/useAppRouter'
+
+const FATIGUE_ICON_MAP: Record<WellnessFatigueIcon, Component> = {
+  neck: Sun,
+  back: Activity,
+  relax: Moon,
+}
 
 const CHALLENGE_ICON_MAP: Record<WellnessChallengeIcon, Component> = {
   schedule: Clock,
@@ -120,8 +129,85 @@ function scrollToPackages(event: MouseEvent) {
       </div>
     </section>
 
-    <!-- 2. Vì sao bạn khó duy trì thay đổi? -->
-    <section class="wellness-band wellness-band--surface" aria-labelledby="wellness-challenges-heading">
+    <!-- LUỒNG 1: Dưỡng sinh & thư giãn tại Nắng Wellness (gộp chung 1 section, cùng nền, cùng lề ngang) -->
+    <section
+      :id="INSPIRE_WELLNESS_LANDING_CONTENT.fatigue.id"
+      class="wellness-band wellness-band--surface"
+      aria-labelledby="wellness-fatigue-heading"
+    >
+      <div class="container wellness-band__inner wellness-band__inner--flow1">
+        <header class="wellness-band__head">
+          <span class="wellness-accent-rule" aria-hidden="true"></span>
+          <h2 id="wellness-fatigue-heading" class="wellness-band__title">
+            {{ INSPIRE_WELLNESS_LANDING_CONTENT.fatigue.heading }}
+          </h2>
+        </header>
+
+        <ul class="wellness-challenges-grid wellness-challenges-grid--compact">
+          <li
+            v-for="item in INSPIRE_WELLNESS_LANDING_CONTENT.fatigue.items"
+            :key="item.id"
+            class="wellness-challenge-card wellness-challenge-card--compact"
+            :data-wellness-fatigue="item.id"
+          >
+            <span class="wellness-icon-box wellness-icon-box--compact" aria-hidden="true">
+              <component
+                :is="FATIGUE_ICON_MAP[item.icon]"
+                :size="17"
+                :stroke-width="1.75"
+              />
+            </span>
+            <h3 class="wellness-challenge-card__title">{{ item.title }}</h3>
+            <p class="wellness-challenge-card__desc">{{ item.description }}</p>
+          </li>
+        </ul>
+
+        <!-- Hàng giới thiệu gọn Đến với Nắng Wellness ngay dưới hàng thẻ -->
+        <div
+          :id="INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.id"
+          class="wellness-nang-row"
+          data-wellness-nang-block="true"
+        >
+          <div class="wellness-nang-row__copy">
+            <h3 id="wellness-nang-heading" class="wellness-nang-row__title">
+              {{ INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.heading }}
+            </h3>
+            <p class="wellness-nang-row__desc">
+              {{ INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.description }}
+            </p>
+            <div class="wellness-nang-row__actions">
+              <a
+                class="wellness-primary-btn"
+                :href="INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.ctaHref"
+                data-wellness-nang-cta="true"
+                @click="navigateApp(INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.ctaHref, $event)"
+              >
+                <span>{{ INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.ctaLabel }}</span>
+                <span class="wellness-primary-btn__icon" aria-hidden="true">
+                  <ArrowRight :size="16" :stroke-width="2" />
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <figure class="wellness-nang-row__media">
+            <img
+              class="wellness-nang-row__img"
+              :src="INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.imageSrc"
+              :alt="INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.imageAlt"
+              :width="INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.imageWidth"
+              :height="INSPIRE_WELLNESS_LANDING_CONTENT.nangSpace.imageHeight"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- LUỒNG 2: Dinh dưỡng & chăm sóc sức khỏe 1:1 -->
+    <!-- 3a. Vì sao bạn khó duy trì thay đổi? -->
+    <section class="wellness-band wellness-band--blush" aria-labelledby="wellness-challenges-heading">
       <div class="container wellness-band__inner">
         <header class="wellness-band__head">
           <span class="wellness-accent-rule" aria-hidden="true"></span>
@@ -151,8 +237,8 @@ function scrollToPackages(event: MouseEvent) {
       </div>
     </section>
 
-    <!-- 3. Khánh Ly đồng hành với bạn thế nào? -->
-    <section class="wellness-band wellness-band--blush" aria-labelledby="wellness-approach-heading">
+    <!-- 3b. Khánh Ly đồng hành với bạn thế nào? -->
+    <section class="wellness-band wellness-band--surface" aria-labelledby="wellness-approach-heading">
       <div class="container wellness-band__inner">
         <div class="wellness-approach__panel">
           <header class="wellness-band__head">
@@ -245,7 +331,7 @@ function scrollToPackages(event: MouseEvent) {
     <!-- 4. Bạn nhận được gì khi đăng ký? (Gói 7, 21 và 90 ngày) -->
     <section
       :id="INSPIRE_WELLNESS_LANDING_CONTENT.packages.id"
-      class="wellness-band wellness-band--surface wellness-packages"
+      class="wellness-band wellness-band--blush wellness-packages"
       aria-labelledby="wellness-packages-heading"
     >
       <div class="container wellness-band__inner">
@@ -508,6 +594,10 @@ function scrollToPackages(event: MouseEvent) {
   gap: clamp(1.75rem, 3.5vw, 2.5rem);
 }
 
+.wellness-band__inner--flow1 {
+  gap: 1.375rem;
+}
+
 .wellness-band__head {
   display: flex;
   flex-direction: column;
@@ -546,6 +636,11 @@ function scrollToPackages(event: MouseEvent) {
   height: 2.375rem;
 }
 
+.wellness-icon-box--compact {
+  width: 2.375rem;
+  height: 2.375rem;
+}
+
 /* 2. Ba thẻ rào cản */
 .wellness-challenges-grid {
   list-style: none;
@@ -555,6 +650,10 @@ function scrollToPackages(event: MouseEvent) {
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.125rem, 2.25vw, 1.5rem);
   align-items: stretch;
+}
+
+.wellness-challenges-grid--compact {
+  gap: clamp(0.875rem, 1.75vw, 1.25rem);
 }
 
 .wellness-challenge-card {
@@ -568,6 +667,11 @@ function scrollToPackages(event: MouseEvent) {
   background: var(--color-card-blush-white);
   border: 1px solid var(--color-card-border);
   box-shadow: var(--shadow-card), var(--edge-highlight);
+}
+
+.wellness-challenge-card--compact {
+  gap: var(--space-xs);
+  padding: 1.375rem;
 }
 
 .wellness-challenge-card__title {
@@ -586,6 +690,69 @@ function scrollToPackages(event: MouseEvent) {
   font-size: var(--text-sm);
   line-height: 1.66;
   color: var(--color-ink-2);
+}
+
+/* Hàng giới thiệu gọn Đến với Nắng Wellness (cùng nền, không hộp bao hay đường kẻ tách) */
+.wellness-nang-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  align-items: center;
+  scroll-margin-top: calc(var(--header-height) + var(--space-xs));
+}
+
+.wellness-nang-row__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.wellness-nang-row__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.1vw + 0.9rem, 1.5625rem);
+  font-weight: 500;
+  font-variation-settings: 'opsz' 60, 'SOFT' 30;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.wellness-nang-row__desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.64;
+  color: var(--color-ink-2);
+  max-width: 54ch;
+}
+
+.wellness-nang-row__actions {
+  margin-top: var(--space-2xs);
+  display: flex;
+}
+
+.wellness-nang-row__media {
+  margin: 0;
+  order: -1;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 13.75rem;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-paper-2);
+  border: var(--rule-hairline);
+  box-shadow: var(--shadow-whisper);
+}
+
+.wellness-nang-row__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
 }
 
 /* 3. Cách Khánh Ly đồng hành */
@@ -995,6 +1162,19 @@ function scrollToPackages(event: MouseEvent) {
 @media (min-width: 48rem) {
   .wellness-directions-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 52rem) {
+  .wellness-nang-row {
+    grid-template-columns: minmax(0, 1.25fr) minmax(16.5rem, 23rem);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .wellness-nang-row__media {
+    order: 0;
+    height: 13.125rem;
+    max-height: 13.125rem;
   }
 }
 

@@ -78,7 +78,7 @@ function inspireWellnessStaticPagesPlugin(): Plugin {
         )
       }
 
-      // 3. Trang Inspire Wealth: /inspire-wealth/index.html
+      // 3. Trang Inspire Wealth và 3 trang chi tiết: /inspire-wealth/fitx/, /nang-wellness/, /hoc-kinh-doanh-online/
       const wealthDir = path.join(outDir, 'inspire-wealth')
       fs.mkdirSync(wealthDir, { recursive: true })
       fs.writeFileSync(
@@ -91,7 +91,58 @@ function inspireWellnessStaticPagesPlugin(): Plugin {
         'utf-8'
       )
 
-      // 4. Trang Về Khánh Ly: /ve-khanh-ly/index.html
+      for (const sub of [
+        {
+          slug: 'fitx',
+          title: 'FitX — Inspire Wealth | Nguyễn Khánh Ly',
+          desc: 'Tìm hiểu mô hình tập kháng lực theo nhạc cùng FitX, các môn tập, khóa đào tạo HLV K1–K12 và hệ thống cơ sở.',
+        },
+        {
+          slug: 'nang-wellness',
+          title: 'Mô hình Nắng Wellness — Inspire Wealth | Nguyễn Khánh Ly',
+          desc: 'Tìm hiểu mô hình không gian dưỡng sinh Nắng Wellness và cơ hội hợp tác cùng Khánh Ly.',
+        },
+        {
+          slug: 'hoc-kinh-doanh-online',
+          title: 'Học kinh doanh online — Inspire Wealth | Nguyễn Khánh Ly',
+          desc: 'Bắt đầu kinh doanh trong lĩnh vực sức khỏe cùng Nguyễn Khánh Ly.',
+        },
+      ]) {
+        const subDir = path.join(wealthDir, sub.slug)
+        fs.mkdirSync(subDir, { recursive: true })
+        fs.writeFileSync(
+          path.join(subDir, 'index.html'),
+          buildRouteHtml(baseHtml, sub.title, sub.desc),
+          'utf-8'
+        )
+      }
+
+      // 4. Trang Nắng Wellness & trang đặt lịch: /nang-wellness/index.html & /nang-wellness/dat-lich/index.html
+      const nangDir = path.join(outDir, 'nang-wellness')
+      fs.mkdirSync(nangDir, { recursive: true })
+      fs.writeFileSync(
+        path.join(nangDir, 'index.html'),
+        buildRouteHtml(
+          baseHtml,
+          'Nắng Wellness — Nguyễn Khánh Ly',
+          'Nắng Wellness — Gieo nắng lành, chạm yêu thương. Không gian dưỡng sinh chủ động và đặt lịch trải nghiệm tại Hà Đông, Hà Nội.'
+        ),
+        'utf-8'
+      )
+
+      const nangBookingDir = path.join(nangDir, 'dat-lich')
+      fs.mkdirSync(nangBookingDir, { recursive: true })
+      fs.writeFileSync(
+        path.join(nangBookingDir, 'index.html'),
+        buildRouteHtml(
+          baseHtml,
+          'Đặt lịch trải nghiệm tại Nắng Wellness — Nguyễn Khánh Ly',
+          'Chọn ngày và khung giờ bạn muốn ghé Nắng Wellness tại Hà Đông, Hà Nội.'
+        ),
+        'utf-8'
+      )
+
+      // 5. Trang Về Khánh Ly: /ve-khanh-ly/index.html
       const aboutDir = path.join(outDir, 've-khanh-ly')
       fs.mkdirSync(aboutDir, { recursive: true })
       fs.writeFileSync(

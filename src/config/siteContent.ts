@@ -20,7 +20,8 @@ import {
   INSPIRE_WELLNESS_EPISODES,
   type InspireWellnessEpisode,
 } from './inspireWellness'
-import { INSPIRE_WEALTH_BASE_PATH } from './inspireWealth'
+import { INSPIRE_WEALTH_BASE_PATH, INSPIRE_WEALTH_FITX_PATH } from './inspireWealth'
+import { NANG_WELLNESS_BASE_PATH } from './nangWellness'
 import { BLOG_BASE_PATH } from './blogRoutes'
 
 export interface NavDestination {
@@ -191,11 +192,43 @@ export const NAV_DESTINATIONS: NavDestination[] = [
   },
 ]
 
+export const FITX_PLANNED_BASE_PATH = '/fitx/'
+export const NANG_WELLNESS_PLANNED_BASE_PATH = '/nang-wellness/'
+
+export interface HeroBrandPillItem {
+  id: 'fitx' | 'nang-wellness'
+  label: string
+  /**
+   * Đường dẫn trang thương hiệu riêng khi đã dựng (ví dụ `'/fitx/'` hoặc `'/nang-wellness/'`).
+   * Để `null` khi trang riêng chưa được dựng để tránh dẫn tới 404.
+   */
+  href: string | null
+  /** Đích điều hướng dự kiến khi hoàn thiện trang thương hiệu riêng */
+  plannedHref: string
+  pendingStatusMessage: string
+}
+
 export const HERO_CONTENT = {
-  title: 'NGUYỄN KHÁNH LY',
-  roleLine: 'Doanh nhân – ThS. Dược sĩ – Cố vấn – Nhà đào tạo',
-  description:
-    'Tôi đồng hành cùng những người muốn chủ động chăm sóc sức khỏe và những người đang xây dựng mô hình kinh doanh trong lĩnh vực này.',
+  title: 'Nguyễn Khánh Ly',
+  founderLabel: 'Founder',
+  founderBrands: [
+    {
+      id: 'fitx',
+      label: 'FitX',
+      href: null,
+      plannedHref: FITX_PLANNED_BASE_PATH,
+      pendingStatusMessage:
+        'Trang FitX riêng đang được hoàn thiện — mời bạn xem dấu ấn nổi bật của FitX ngay bên dưới.',
+    },
+    {
+      id: 'nang-wellness',
+      label: 'Nắng Wellness',
+      href: NANG_WELLNESS_PLANNED_BASE_PATH,
+      plannedHref: NANG_WELLNESS_PLANNED_BASE_PATH,
+      pendingStatusMessage: '',
+    },
+  ] as readonly HeroBrandPillItem[],
+  roleLine: 'Doanh nhân · ThS. Dược sĩ · Cố vấn · Nhà đào tạo',
   primaryCta: {
     label: 'Tìm hiểu về sức khỏe',
     href: INSPIRE_WELLNESS_BASE_PATH,
@@ -233,10 +266,36 @@ export interface AboutBadgeItem {
   icon: AboutBadgeIcon
 }
 
+export interface AboutParagraphSegment {
+  text: string
+  strong?: boolean
+}
+
 export interface AboutParagraphItem {
   id: string
   leadStrong?: string
   text: string
+  segments?: readonly AboutParagraphSegment[]
+}
+
+export interface AboutAchievementPhotoItem {
+  id: string
+  /** Chú thích ngắn hiển thị bên dưới ảnh trong dải ảnh thành tựu */
+  title: string
+  /** Ảnh thật cục bộ trong dự án (`null` khi đang chờ bổ sung ảnh đợt sau -> tự động ẩn) */
+  imageSrc: string | null
+  imageAlt: string
+  imageWidth?: number
+  imageHeight?: number
+  imageObjectPosition?: string
+}
+
+export interface AboutPortraitStatItem {
+  id: 'experience' | 'community'
+  targetValue: number
+  useThousandsSeparator?: boolean
+  prefixSuffixUnit: string
+  label: string
 }
 
 export const ABOUT_SECTION = {
@@ -246,7 +305,14 @@ export const ABOUT_SECTION = {
   paragraphs: [
     {
       id: 'intro',
-      text: 'Tôi là Nguyễn Khánh Ly – Doanh nhân, ThS. Dược sĩ, Cố vấn và Nhà đào tạo.',
+      text: 'Tôi là Nguyễn Khánh Ly – nhà sáng lập FitX và Nắng Wellness.',
+      segments: [
+        { text: 'Tôi là Nguyễn Khánh Ly – nhà sáng lập ' },
+        { text: 'FitX', strong: true },
+        { text: ' và ' },
+        { text: 'Nắng Wellness', strong: true },
+        { text: '.' },
+      ],
     },
     {
       id: 'wellness',
@@ -257,6 +323,11 @@ export const ABOUT_SECTION = {
       id: 'wealth',
       leadStrong: 'Inspire Wealth',
       text: ' — Tôi cố vấn và đào tạo cho những người muốn bắt đầu hoặc phát triển mô hình kinh doanh trong lĩnh vực sức khỏe.',
+    },
+    {
+      id: 'fitx',
+      leadStrong: 'FitX',
+      text: ' – Xây dựng một môi trường rèn luyện toàn diện, nơi bạn được chăm sóc thể chất – dinh dưỡng – tinh thần một cách khoa học, cá nhân hoá và bền vững.',
     },
   ] as readonly AboutParagraphItem[],
   badges: [
@@ -271,6 +342,79 @@ export const ABOUT_SECTION = {
   portraitAlt: HERO_PORTRAIT.alt,
   portraitWidth: HERO_PORTRAIT.width,
   portraitHeight: HERO_PORTRAIT.height,
+  /** Hai ô số liệu hiển thị ngay dưới ảnh chân dung trong cột trái (tự đếm lên khi vào vùng nhìn thấy) */
+  portraitStatsLabel: 'Số liệu đồng hành của Nguyễn Khánh Ly',
+  portraitStats: [
+    {
+      id: 'experience',
+      targetValue: 5,
+      useThousandsSeparator: false,
+      prefixSuffixUnit: ' năm',
+      label: 'kinh nghiệm',
+    },
+    {
+      id: 'community',
+      targetValue: 5000,
+      useThousandsSeparator: true,
+      prefixSuffixUnit: '+',
+      label: 'người đã được đồng hành',
+    },
+  ] as readonly AboutPortraitStatItem[],
+  /**
+   * Dải ảnh thành tựu của FitX & Nắng Wellness dưới khối giới thiệu:
+   * Liên đoàn Thể dục Việt Nam vinh danh → Sinh nhật FitX 2 tuổi → Workshop FitX → Đào tạo HLV → Chuỗi Nắng Wellness.
+   */
+  achievementsHeading: 'Thành tựu nổi bật',
+  achievementsAriaLabel: 'Dải ảnh thành tựu và hoạt động của FitX và Nắng Wellness',
+  achievements: [
+    {
+      id: 'fitx-federation-award',
+      title: 'Liên đoàn Thể dục Việt Nam vinh danh',
+      imageSrc: '/fitx/liendoan.png',
+      imageAlt: 'Nguyễn Khánh Ly nhận hoa chúc mừng từ Liên đoàn Thể dục Việt Nam nhân dịp sinh nhật FitX 2 tuổi',
+      imageWidth: 1368,
+      imageHeight: 912,
+      imageObjectPosition: '50% 42%',
+    },
+    {
+      id: 'fitx-2nd-birthday',
+      title: 'Sinh nhật FitX 2 tuổi',
+      imageSrc: '/fitx/sinhnhat2y.png',
+      imageAlt: 'Tập thể huấn luyện viên và học viên chụp ảnh kỷ niệm sinh nhật FitX 2 tuổi',
+      imageWidth: 1320,
+      imageHeight: 876,
+      imageObjectPosition: '50% 54%',
+    },
+    {
+      id: 'fitx-workshop',
+      title: 'Workshop FitX',
+      imageSrc: talksWorkshopFitx,
+      imageAlt:
+        'Đông đảo học viên và đội ngũ huấn luyện viên FitX tại buổi workshop tập luyện nhóm',
+      imageWidth: 1024,
+      imageHeight: 683,
+      imageObjectPosition: '50% 48%',
+    },
+    {
+      id: 'fitx-coach-training',
+      title: 'Đào tạo HLV',
+      imageSrc: '/fitx/hlv.png',
+      imageAlt: 'Nguyễn Khánh Ly trực tiếp đứng lớp đào tạo đội ngũ huấn luyện viên FitX',
+      imageWidth: 1366,
+      imageHeight: 2048,
+      imageObjectPosition: '50% 32%',
+    },
+    {
+      id: 'nang-wellness-space',
+      title: 'Chuỗi Nắng Wellness',
+      imageSrc: '/nangwellness/space.png',
+      imageAlt:
+        'Không gian chuỗi Nắng Wellness với logo Nắng Wellness bên trái và khu cabin dưỡng sinh',
+      imageWidth: 590,
+      imageHeight: 332,
+      imageObjectPosition: '8% 45%',
+    },
+  ] as readonly AboutAchievementPhotoItem[],
 } as const
 
 export type AboutHighlightIcon = 'experience' | 'community'
@@ -283,11 +427,33 @@ export interface AboutHighlightItem {
 }
 
 export const ABOUT_PAGE_CONTENT = {
-  eyebrow: 'Về Khánh Ly',
+  backHomeLabel: 'Quay lại Trang chủ',
+  backHomeHref: '/',
+  eyebrow: 'VỀ KHÁNH LY',
   fullName: 'Nguyễn Khánh Ly',
-  roleLine: HERO_CONTENT.roleLine,
-  bio: 'Tôi là Nguyễn Khánh Ly, doanh nhân, thạc sĩ dược sĩ, cố vấn và nhà đào tạo. Qua Inspire Wellness, tôi chia sẻ kiến thức dinh dưỡng và tư vấn 1:1 cho những người muốn chủ động chăm sóc sức khỏe. Với Inspire Wealth, tôi cố vấn và đào tạo cho những ai muốn xây dựng mô hình kinh doanh trong lĩnh vực sức khỏe.',
-  highlightsLabel: 'Điểm nổi bật của Nguyễn Khánh Ly',
+  roleLine: 'Nhà sáng lập FitX và Nắng Wellness',
+  badgeLine: 'Doanh nhân · ThS. Dược sĩ · Cố vấn · Nhà đào tạo',
+  bioLead:
+    'Từ nền tảng dược, tôi xây dựng mô hình chăm sóc sức khỏe, đào tạo hướng dẫn viên và cố vấn cho người muốn khởi nghiệp trong lĩnh vực này.',
+  introHighlights: [
+    {
+      id: 'fitx-nang',
+      title: 'Xây dựng FitX & Nắng Wellness',
+      description: 'Phát triển mô hình tập kháng lực theo nhạc và không gian dưỡng sinh.',
+    },
+    {
+      id: 'inspire-wellness',
+      title: 'Inspire Wellness',
+      description: 'Chia sẻ kiến thức dinh dưỡng và tư vấn sức khỏe 1:1.',
+    },
+    {
+      id: 'inspire-wealth',
+      title: 'Inspire Wealth',
+      description: 'Đào tạo và cố vấn khởi nghiệp trong lĩnh vực sức khỏe.',
+    },
+  ],
+  portraitAlt: ABOUT_SECTION.portraitAlt,
+  highlightsLabel: 'Số liệu đồng hành của Nguyễn Khánh Ly',
   highlights: [
     {
       id: 'experience',
@@ -298,26 +464,111 @@ export const ABOUT_PAGE_CONTENT = {
     {
       id: 'community',
       icon: 'community',
-      value: '5.000',
-      label: 'người được đồng hành',
+      value: '5.000+',
+      label: 'người đã được đồng hành',
     },
   ] as readonly AboutHighlightItem[],
-  portraitAlt: ABOUT_SECTION.portraitAlt,
-  directionsHeading: 'Hai hướng đồng hành chính',
-  healthAction: {
-    label: 'Tìm hiểu về sức khỏe',
-    href: INSPIRE_WELLNESS_BASE_PATH,
-  },
-  wealthAction: {
-    label: 'Tìm hiểu về khởi nghiệp',
-    href: INSPIRE_WEALTH_BASE_PATH,
-  },
+  brandsHeading: 'Hai mô hình tôi xây dựng',
+  brands: [
+    {
+      id: 'fitx',
+      title: 'Từ một lớp tập đến hệ thống FitX',
+      highlight: '50+ cơ sở',
+      description:
+        'Ở FitX, chúng tôi kết hợp bài tập kháng lực với âm nhạc trong các lớp tập nhóm. Khi mở rộng từ lớp tập đến hệ thống 50+ cơ sở, công việc còn là xây dựng giáo án, đào tạo hướng dẫn viên và tổ chức để học viên được hỗ trợ trong suốt quá trình tập. FitX Academy là nơi đội ngũ hướng dẫn viên được đào tạo cho công việc đó.',
+      ctaLabel: 'Khám phá FitX',
+      href: INSPIRE_WEALTH_FITX_PATH,
+      imageSrc: talksWorkshopFitx,
+      imageAlt: 'Lớp tập nhóm và đội ngũ huấn luyện viên FitX',
+      imageWidth: 1024,
+      imageHeight: 683,
+      imageObjectPosition: '50% 48%',
+    },
+    {
+      id: 'nang-wellness',
+      title: 'Nắng Wellness, một không gian để chăm sóc bản thân',
+      highlight: null as string | null,
+      description:
+        'Với Nắng Wellness, tôi muốn tạo một nơi mà người bận rộn có thể dành thời gian cho mình. Cách tiếp cận bắt đầu từ những việc khách sẽ trực tiếp trải nghiệm: tìm hiểu không gian, chọn giờ ghé và được hướng dẫn tại cơ sở. Đây là cách tôi đưa việc chăm sóc sức khỏe chủ động đến gần hơn với lịch sinh hoạt của mỗi người.',
+      ctaLabel: 'Khám phá Nắng Wellness',
+      href: NANG_WELLNESS_BASE_PATH,
+      imageSrc: '/nangwellness/space.png',
+      imageAlt: 'Không gian chuỗi Nắng Wellness với logo bên trái và khu cabin dưỡng sinh',
+      imageWidth: 590,
+      imageHeight: 332,
+      imageObjectPosition: '8% 45%',
+    },
+  ],
+  milestonesHeading: 'Đào tạo, workshop và những dấu mốc FitX',
+  milestonesIntro:
+    'Tôi chia sẻ kiến thức và kinh nghiệm vận hành qua các buổi đào tạo hướng dẫn viên, workshop và những chương trình tập luyện cùng cộng đồng FitX.',
+  milestones: [
+    {
+      id: 'fitx-coach-training',
+      title: 'Đào tạo hướng dẫn viên tại FitX Academy',
+      caption:
+        'Các khóa K1–K11 đào tạo hướng dẫn viên GroupX và kháng lực, chứng nhận đào tạo do FitX cấp.',
+      imageSrc: '/fitx/hlv.png',
+      imageAlt: 'Nguyễn Khánh Ly trực tiếp đứng lớp đào tạo đội ngũ huấn luyện viên tại FitX Academy',
+      imageWidth: 1366,
+      imageHeight: 2048,
+      imageObjectPosition: '50% 32%',
+    },
+    {
+      id: 'fitx-workshop',
+      title: 'Workshop FitX',
+      caption:
+        'Các buổi tập nhóm và workshop kết nối học viên, lan tỏa thói quen vận động đều đặn.',
+      imageSrc: talksWorkshopFitx,
+      imageAlt: 'Đông đảo học viên và đội ngũ huấn luyện viên FitX tại buổi workshop tập luyện nhóm',
+      imageWidth: 1024,
+      imageHeight: 683,
+      imageObjectPosition: '50% 48%',
+    },
+    {
+      id: 'fitx-2nd-birthday',
+      title: 'Sinh nhật FitX 2 tuổi',
+      caption:
+        'Cột mốc nhìn lại hành trình gắn kết đội ngũ huấn luyện viên và cộng đồng học viên tại các cơ sở FitX.',
+      imageSrc: '/fitx/sinhnhat2y.png',
+      imageAlt: 'Tập thể huấn luyện viên và học viên chụp ảnh kỷ niệm sinh nhật FitX 2 tuổi',
+      imageWidth: 1320,
+      imageHeight: 876,
+      imageObjectPosition: '50% 54%',
+    },
+    {
+      id: 'fitx-federation-honor',
+      title: 'FitX được Liên đoàn Thể dục Việt Nam vinh danh',
+      caption:
+        'FitX được Liên đoàn Thể dục Việt Nam ghi nhận và vinh danh vì những đóng góp cho phong trào rèn luyện sức khỏe cộng đồng.',
+      imageSrc: '/fitx/liendoan.png',
+      imageAlt: 'Nguyễn Khánh Ly nhận hoa chúc mừng từ Liên đoàn Thể dục Việt Nam',
+      imageWidth: 1368,
+      imageHeight: 912,
+      imageObjectPosition: '50% 42%',
+    },
+  ],
+  directionsHeading: 'Bạn muốn Khánh Ly đồng hành về điều gì?',
+  directions: [
+    {
+      id: 'wellness',
+      title: 'Chăm sóc sức khỏe',
+      description: 'Kiến thức dinh dưỡng, tư vấn 1:1 và các gói chăm sóc.',
+      targetLabel: 'Inspire Wellness',
+      href: INSPIRE_WELLNESS_BASE_PATH,
+    },
+    {
+      id: 'wealth',
+      title: 'Cố vấn và học kinh doanh',
+      description: 'Dành cho người muốn bắt đầu hoặc phát triển dịch vụ trong lĩnh vực sức khỏe.',
+      targetLabel: 'Inspire Wealth',
+      href: INSPIRE_WEALTH_BASE_PATH,
+    },
+  ],
   contactAction: {
     label: 'Liên hệ với Khánh Ly',
     href: buildContactHref(),
   },
-  backHomeLabel: 'Quay lại Trang chủ',
-  backHomeHref: '/',
 } as const
 
 export type ActionPromptCardIcon = 'health' | 'wealth'

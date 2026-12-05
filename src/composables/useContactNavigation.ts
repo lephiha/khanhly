@@ -13,6 +13,10 @@ const selectionRevision = ref(0)
 const isContactModalOpen = ref(false)
 const modalTopicIntent = ref<ContactTopicId | ''>('')
 const modalPackageIntent = ref<string>('')
+const modalMessagePrefill = ref<string>('')
+const modalShowPreferredTime = ref(false)
+const modalTitleOverride = ref<string>('')
+const modalIntroOverride = ref<string>('')
 const modalOpenRevision = ref(0)
 let modalTriggerEl: HTMLElement | null = null
 
@@ -31,6 +35,10 @@ export function setModalOpenState(modalId: string, open: boolean): void {
 export interface OpenContactModalOptions {
   topic?: ContactTopicId
   packageName?: string
+  messagePrefill?: string
+  showPreferredTime?: boolean
+  modalTitle?: string
+  modalIntro?: string
   event?: Event
   triggerEl?: HTMLElement | null
 }
@@ -68,6 +76,10 @@ export function openContactModal(options: OpenContactModalOptions = {}): void {
   modalTopicIntent.value =
     options.topic && isValidContactTopic(options.topic) ? options.topic : ''
   modalPackageIntent.value = options.packageName?.trim() ?? ''
+  modalMessagePrefill.value = options.messagePrefill?.trim() ?? ''
+  modalShowPreferredTime.value = Boolean(options.showPreferredTime)
+  modalTitleOverride.value = options.modalTitle?.trim() ?? ''
+  modalIntroOverride.value = options.modalIntro?.trim() ?? ''
   modalOpenRevision.value += 1
   isContactModalOpen.value = true
   setModalOpenState('contact-modal', true)
@@ -180,6 +192,10 @@ export function useContactNavigation() {
     isContactModalOpen: readonly(isContactModalOpen),
     modalTopicIntent: readonly(modalTopicIntent),
     modalPackageIntent: readonly(modalPackageIntent),
+    modalMessagePrefill: readonly(modalMessagePrefill),
+    modalShowPreferredTime: readonly(modalShowPreferredTime),
+    modalTitleOverride: readonly(modalTitleOverride),
+    modalIntroOverride: readonly(modalIntroOverride),
     modalOpenRevision: readonly(modalOpenRevision),
     hasOpenModal,
     openContactModal,
