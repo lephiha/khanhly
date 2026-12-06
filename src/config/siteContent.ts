@@ -215,16 +215,15 @@ export const HERO_CONTENT = {
     {
       id: 'fitx',
       label: 'FitX',
-      href: null,
-      plannedHref: FITX_PLANNED_BASE_PATH,
-      pendingStatusMessage:
-        'Trang FitX riêng đang được hoàn thiện — mời bạn xem dấu ấn nổi bật của FitX ngay bên dưới.',
+      href: INSPIRE_WEALTH_FITX_PATH,
+      plannedHref: INSPIRE_WEALTH_FITX_PATH,
+      pendingStatusMessage: '',
     },
     {
       id: 'nang-wellness',
       label: 'Nắng Wellness',
-      href: NANG_WELLNESS_PLANNED_BASE_PATH,
-      plannedHref: NANG_WELLNESS_PLANNED_BASE_PATH,
+      href: NANG_WELLNESS_BASE_PATH,
+      plannedHref: NANG_WELLNESS_BASE_PATH,
       pendingStatusMessage: '',
     },
   ] as readonly HeroBrandPillItem[],
