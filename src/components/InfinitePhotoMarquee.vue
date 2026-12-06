@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { X } from 'lucide-vue-next'
 
 export interface MarqueePhotoItem {
   id: string
   title: string
+  description?: string
   imageSrc: string
   imageAlt: string
   imageWidth: number
@@ -25,11 +27,14 @@ const props = withDefaults(
     loopWhenFew?: boolean
     /** Thu gọn kích thước thẻ ảnh khoảng 10–15% so với kích thước mặc định */
     compact?: boolean
+    /** Khi `true`, bấm vào ảnh hoặc chú thích sẽ mở modal xem chi tiết thay vì tĩnh */
+    openModalOnSelect?: boolean
   }>(),
   {
     placeholderBadge: 'Minh họa',
     loopWhenFew: false,
     compact: false,
+    openModalOnSelect: false,
   }
 )
 
@@ -46,6 +51,11 @@ const isFocusedWithin = ref(false)
 const isTouchActive = ref(false)
 const isInViewport = ref(true)
 const trackOffsetPx = ref(0)
+const activeModalItem = ref<MarqueePhotoItem | null>(null)
+const modalMode = ref<'hover' | 'interactive' | null>(null)
+const modalDialogRef = ref<HTMLDialogElement | null>(null)
+let lastTriggerEl: HTMLElement | null = null
+let activeHoverCardEl: HTMLElement | null = null
 
 let rafId: number | null = null
 let lastTs: number | null = null
@@ -72,6 +82,7 @@ const isAutoRunning = computed(() => {
     !isHovered.value &&
     !isFocusedWithin.value &&
     !isTouchActive.value &&
+    !activeModalItem.value &&
     isInViewport.value
   )
 })
@@ -89,6 +100,76 @@ function hasValidDetailUrl(
   item: MarqueePhotoItem
 ): item is MarqueePhotoItem & { detailUrl: string } {
   return typeof item.detailUrl === 'string' && item.detailUrl.trim().length > 0
+}
+
+function openInteractiveModal(item: MarqueePhotoItem, triggerEl: HTMLElement | null) {
+  if (!props.openModalOnSelect) return
+  activeHoverCardEl = null
+  isHovered.value = false
+  if (triggerEl && !triggerEl.closest('.is-clone')) {
+    lastTriggerEl = triggerEl
+  } else {
+    lastTriggerEl =
+      primarySetRef.value?.querySelector<HTMLElement>(
+        `[data-marquee-item="${item.id}"] .is-modal-trigger`
+      ) ?? null
+  }
+  modalMode.value = 'interactive'
+  activeModalItem.value = item
+  nextTick(() => {
+    const dlg = modalDialogRef.value
+    if (dlg && !dlg.open) {
+      dlg.showModal()
+    }
+  })
+}
+
+function handleCardClick(item: MarqueePhotoItem, event: MouseEvent) {
+  if (!props.openModalOnSelect) return
+  const triggerEl = event.currentTarget as HTMLElement | null
+  // Keyboard activation (Enter / Space) or touch/non-hover click opens interactive modal
+  if (event.detail === 0 || modalMode.value !== 'hover') {
+    openInteractiveModal(item, triggerEl)
+  }
+}
+
+function onCardPointerEnter(item: MarqueePhotoItem, event: PointerEvent) {
+  if (!props.openModalOnSelect || event.pointerType !== 'mouse') return
+  if (modalMode.value === 'interactive') return
+  const cardBtn = event.currentTarget as HTMLElement | null
+  activeHoverCardEl = cardBtn
+  isHovered.value = true
+  modalMode.value = 'hover'
+  activeModalItem.value = item
+}
+
+function onCardPointerLeave(event: PointerEvent) {
+  if (!props.openModalOnSelect || event.pointerType !== 'mouse') return
+  if (modalMode.value !== 'hover') return
+  const cardBtn = event.currentTarget as HTMLElement | null
+  if (activeHoverCardEl && cardBtn !== activeHoverCardEl) return
+  activeHoverCardEl = null
+  activeModalItem.value = null
+  modalMode.value = null
+  isHovered.value = false
+}
+
+function closeInteractiveModal() {
+  const dlg = modalDialogRef.value
+  if (dlg?.open) {
+    dlg.close()
+  }
+  activeModalItem.value = null
+  modalMode.value = null
+  nextTick(() => {
+    lastTriggerEl?.focus({ preventScroll: true })
+  })
+}
+
+function onDialogBackdropClick(event: MouseEvent) {
+  if (event.target === modalDialogRef.value) {
+    closeInteractiveModal()
+  }
 }
 
 function measureLayout() {
@@ -315,8 +396,35 @@ onBeforeUnmount(() => {
             role="listitem"
             :data-marquee-item="item.id"
           >
+            <button
+              v-if="openModalOnSelect"
+              type="button"
+              class="event-card is-linked is-modal-trigger"
+              :data-marquee-trigger="item.id"
+              @click="handleCardClick(item, $event)"
+              @pointerenter="onCardPointerEnter(item, $event)"
+              @pointerleave="onCardPointerLeave($event)"
+            >
+              <div class="event-card__media">
+                <img
+                  class="event-card__img"
+                  :src="item.imageSrc"
+                  :alt="item.imageAlt"
+                  :width="item.imageWidth"
+                  :height="item.imageHeight"
+                  :style="{ objectPosition: item.imageObjectPosition ?? '50% 25%' }"
+                  loading="eager"
+                  decoding="async"
+                />
+                <span v-if="item.isPlaceholder" class="event-card__badge">
+                  {{ placeholderBadge }}
+                </span>
+              </div>
+              <h3 class="event-card__title">{{ item.title }}</h3>
+            </button>
+
             <a
-              v-if="hasValidDetailUrl(item)"
+              v-else-if="hasValidDetailUrl(item)"
               class="event-card is-linked"
               :href="item.detailUrl"
               target="_blank"
@@ -374,8 +482,35 @@ onBeforeUnmount(() => {
             :key="`clone-1-${item.id}`"
             class="photo-marquee__slot"
           >
+            <button
+              v-if="openModalOnSelect"
+              type="button"
+              class="event-card is-linked is-modal-trigger"
+              tabindex="-1"
+              @click="handleCardClick(item, $event)"
+              @pointerenter="onCardPointerEnter(item, $event)"
+              @pointerleave="onCardPointerLeave($event)"
+            >
+              <div class="event-card__media">
+                <img
+                  class="event-card__img"
+                  :src="item.imageSrc"
+                  alt=""
+                  :width="item.imageWidth"
+                  :height="item.imageHeight"
+                  :style="{ objectPosition: item.imageObjectPosition ?? '50% 25%' }"
+                  loading="eager"
+                  decoding="async"
+                />
+                <span v-if="item.isPlaceholder" class="event-card__badge">
+                  {{ placeholderBadge }}
+                </span>
+              </div>
+              <p class="event-card__title">{{ item.title }}</p>
+            </button>
+
             <a
-              v-if="hasValidDetailUrl(item)"
+              v-else-if="hasValidDetailUrl(item)"
               class="event-card is-linked"
               :href="item.detailUrl"
               tabindex="-1"
@@ -435,8 +570,35 @@ onBeforeUnmount(() => {
               :key="`clone-extra-${extraIdx}-${item.id}`"
               class="photo-marquee__slot"
             >
+              <button
+                v-if="openModalOnSelect"
+                type="button"
+                class="event-card is-linked is-modal-trigger"
+                tabindex="-1"
+                @click="handleCardClick(item, $event)"
+                @pointerenter="onCardPointerEnter(item, $event)"
+                @pointerleave="onCardPointerLeave($event)"
+              >
+                <div class="event-card__media">
+                  <img
+                    class="event-card__img"
+                    :src="item.imageSrc"
+                    alt=""
+                    :width="item.imageWidth"
+                    :height="item.imageHeight"
+                    :style="{ objectPosition: item.imageObjectPosition ?? '50% 25%' }"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <span v-if="item.isPlaceholder" class="event-card__badge">
+                    {{ placeholderBadge }}
+                  </span>
+                </div>
+                <p class="event-card__title">{{ item.title }}</p>
+              </button>
+
               <a
-                v-if="hasValidDetailUrl(item)"
+                v-else-if="hasValidDetailUrl(item)"
                 class="event-card is-linked"
                 :href="item.detailUrl"
                 tabindex="-1"
@@ -484,6 +646,78 @@ onBeforeUnmount(() => {
         </template>
       </div>
     </div>
+
+    <!-- Popup xem nhanh khi rê chuột trên desktop (không chặn pointer và không khóa cuộn) -->
+    <div
+      v-if="openModalOnSelect && modalMode === 'hover' && activeModalItem"
+      class="marquee-hover-overlay"
+      role="region"
+      aria-labelledby="marquee-hover-title"
+      data-marquee-hover-popup="true"
+    >
+      <div class="marquee-modal__panel marquee-hover-overlay__card">
+        <figure class="marquee-modal__media">
+          <img
+            class="marquee-modal__img"
+            :src="activeModalItem.imageSrc"
+            :alt="activeModalItem.imageAlt"
+            :width="activeModalItem.imageWidth"
+            :height="activeModalItem.imageHeight"
+          />
+        </figure>
+
+        <div class="marquee-modal__body">
+          <h3 id="marquee-hover-title" class="marquee-modal__title">
+            {{ activeModalItem.title }}
+          </h3>
+          <p v-if="activeModalItem.description" class="marquee-modal__desc">
+            {{ activeModalItem.description }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal tương tác cho mobile chạm & bàn phím Enter/Space -->
+    <dialog
+      v-if="openModalOnSelect"
+      ref="modalDialogRef"
+      class="marquee-modal"
+      :aria-labelledby="modalMode === 'interactive' && activeModalItem ? 'marquee-modal-title' : undefined"
+      data-marquee-modal="true"
+      @cancel.prevent="closeInteractiveModal"
+      @click="onDialogBackdropClick"
+    >
+      <div v-if="modalMode === 'interactive' && activeModalItem" class="marquee-modal__panel">
+        <button
+          type="button"
+          class="marquee-modal__close"
+          aria-label="Đóng"
+          data-marquee-modal-close="true"
+          @click="closeInteractiveModal"
+        >
+          <X :size="18" :stroke-width="2" aria-hidden="true" />
+        </button>
+
+        <figure class="marquee-modal__media">
+          <img
+            class="marquee-modal__img"
+            :src="activeModalItem.imageSrc"
+            :alt="activeModalItem.imageAlt"
+            :width="activeModalItem.imageWidth"
+            :height="activeModalItem.imageHeight"
+          />
+        </figure>
+
+        <div class="marquee-modal__body">
+          <h3 id="marquee-modal-title" class="marquee-modal__title">
+            {{ activeModalItem.title }}
+          </h3>
+          <p v-if="activeModalItem.description" class="marquee-modal__desc">
+            {{ activeModalItem.description }}
+          </p>
+        </div>
+      </div>
+    </dialog>
   </div>
 </template>
 
@@ -602,6 +836,21 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
+.event-card.is-modal-trigger {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.event-card.is-modal-trigger:focus-visible {
+  outline: 2.5px solid var(--color-brand-given);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .event-card.is-linked:hover .event-card__media {
     transform: translateY(-2px);
@@ -611,6 +860,121 @@ onBeforeUnmount(() => {
   .event-card.is-linked:hover .event-card__img {
     transform: scale(1.03);
   }
+}
+
+.marquee-hover-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: rgba(24, 16, 20, 0.34);
+  pointer-events: none;
+}
+
+.marquee-hover-overlay__card {
+  width: min(92vw, 46rem);
+  max-height: 90svh;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card-blush-white);
+  box-shadow: 0 24px 56px rgba(24, 16, 20, 0.26);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.marquee-modal {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card-blush-white);
+  box-shadow: 0 24px 56px rgba(24, 16, 20, 0.26);
+  width: min(92vw, 46rem);
+  max-width: min(92vw, 46rem);
+  max-height: 90svh;
+  overflow: hidden;
+}
+
+.marquee-modal::backdrop {
+  background: rgba(24, 16, 20, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.marquee-modal__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 90svh;
+}
+
+.marquee-modal__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(51, 21, 31, 0.16);
+  box-shadow: 0 4px 12px rgba(24, 16, 20, 0.16);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.marquee-modal__close:focus-visible {
+  outline: 2.5px solid var(--color-brand-given);
+  outline-offset: 2px;
+}
+
+.marquee-modal__media {
+  margin: 0;
+  width: 100%;
+  background: var(--color-paper-2);
+  border-bottom: var(--rule-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 62svh;
+  overflow: hidden;
+}
+
+.marquee-modal__img {
+  display: block;
+  width: 100%;
+  max-height: 62svh;
+  height: auto;
+  object-fit: contain;
+}
+
+.marquee-modal__body {
+  padding: 1.125rem 1.375rem 1.375rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  overflow-y: auto;
+}
+
+.marquee-modal__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 0.6vw + 0.95rem, 1.4375rem);
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--color-ink);
+}
+
+.marquee-modal__desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--color-ink-2);
 }
 
 .photo-marquee--compact .photo-marquee__slot {

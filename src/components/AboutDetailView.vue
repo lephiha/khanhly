@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import type { Component } from 'vue'
-import { ArrowLeft, ArrowRight, Award, Users } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 import portraitImg from '../assets/images/khanh-ly-portrait.jpg'
-import { ABOUT_PAGE_CONTENT, type AboutHighlightIcon } from '../config/siteContent'
+import { ABOUT_PAGE_CONTENT } from '../config/siteContent'
 import { navigateApp } from '../composables/useAppRouter'
 import { openContactModal } from '../composables/useContactNavigation'
-
-const HIGHLIGHT_ICON_MAP: Record<AboutHighlightIcon, Component> = {
-  experience: Award,
-  community: Users,
-}
+import AboutPortraitStats from './AboutPortraitStats.vue'
 </script>
 
 <template>
@@ -44,31 +39,7 @@ const HIGHLIGHT_ICON_MAP: Record<AboutHighlightIcon, Component> = {
               />
             </figure>
 
-            <ul
-              class="about-stats"
-              :aria-label="ABOUT_PAGE_CONTENT.highlightsLabel"
-              data-about-highlights="true"
-            >
-              <li
-                v-for="item in ABOUT_PAGE_CONTENT.highlights"
-                :key="item.id"
-                class="about-stat-box"
-                :data-about-highlight="item.id"
-              >
-                <span class="about-stat-box__icon" aria-hidden="true">
-                  <component
-                    :is="HIGHLIGHT_ICON_MAP[item.icon]"
-                    :size="18"
-                    :stroke-width="1.8"
-                  />
-                </span>
-                <span class="about-stat-box__text">
-                  <strong class="about-stat-box__value">{{ item.value }}</strong>
-                  {{ ' ' }}
-                  <span class="about-stat-box__label">{{ item.label }}</span>
-                </span>
-              </li>
-            </ul>
+            <AboutPortraitStats />
           </div>
 
           <div class="about-intro__body">

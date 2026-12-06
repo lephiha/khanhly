@@ -1,98 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
-import {
-  ArrowRight,
-  Briefcase,
-  Compass,
-  GraduationCap,
-  Presentation,
-} from 'lucide-vue-next'
-import {
-  ABOUT_SECTION,
-  type AboutBadgeIcon,
-  type AboutPortraitStatItem,
-} from '../config/siteContent'
+import { computed } from 'vue'
+import { ArrowRight } from 'lucide-vue-next'
+import { ABOUT_PAGE_CONTENT, ABOUT_SECTION } from '../config/siteContent'
 import { navigateApp } from '../composables/useAppRouter'
+import AboutPortraitStats from './AboutPortraitStats.vue'
 import InfinitePhotoMarquee, { type MarqueePhotoItem } from './InfinitePhotoMarquee.vue'
-
-const BADGE_ICON_MAP: Record<AboutBadgeIcon, Component> = {
-  entrepreneur: Briefcase,
-  pharmacist: GraduationCap,
-  advisor: Compass,
-  trainer: Presentation,
-}
-
-const statsRef = ref<HTMLElement | null>(null)
-const hasCountStarted = ref(false)
-const statValues = ref<Record<AboutPortraitStatItem['id'], number>>({
-  experience: 0,
-  community: 0,
-})
-
-let metricsObserver: IntersectionObserver | null = null
-let countRafId: number | null = null
-let reducedMotionMql: MediaQueryList | null = null
-
-const COUNT_DURATION_MS = 1150
-
-function formatWithDotThousands(num: number): string {
-  return Math.round(num)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-}
-
-function formatStatNumber(stat: AboutPortraitStatItem): string {
-  const current = statValues.value[stat.id] ?? 0
-  return stat.useThousandsSeparator
-    ? formatWithDotThousands(current)
-    : String(Math.round(current))
-}
-
-function setFinalStatValues() {
-  for (const stat of ABOUT_SECTION.portraitStats) {
-    statValues.value[stat.id] = stat.targetValue
-  }
-}
-
-function startCountAnimation() {
-  if (hasCountStarted.value) return
-  hasCountStarted.value = true
-
-  if (reducedMotionMql?.matches) {
-    setFinalStatValues()
-    return
-  }
-
-  const startTs = performance.now()
-  const step = (now: number) => {
-    const progress = Math.min((now - startTs) / COUNT_DURATION_MS, 1)
-    const eased = 1 - Math.pow(1 - progress, 3)
-
-    for (const stat of ABOUT_SECTION.portraitStats) {
-      statValues.value[stat.id] = stat.targetValue * eased
-    }
-
-    if (progress < 1) {
-      countRafId = window.requestAnimationFrame(step)
-    } else {
-      setFinalStatValues()
-      countRafId = null
-    }
-  }
-
-  countRafId = window.requestAnimationFrame(step)
-}
-
-function onReducedMotionChange(event: MediaQueryListEvent) {
-  if (event.matches) {
-    if (countRafId !== null) {
-      window.cancelAnimationFrame(countRafId)
-      countRafId = null
-    }
-    hasCountStarted.value = true
-    setFinalStatValues()
-  }
-}
 
 const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
   ABOUT_SECTION.achievements
@@ -100,6 +12,7 @@ const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
     .map((item) => ({
       id: item.id,
       title: item.title,
+      description: item.description,
       imageSrc: item.imageSrc!,
       imageAlt: item.imageAlt,
       imageWidth: item.imageWidth ?? 800,
@@ -107,43 +20,6 @@ const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
       imageObjectPosition: item.imageObjectPosition,
     }))
 )
-
-onMounted(() => {
-  reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotionMql.addEventListener('change', onReducedMotionChange)
-
-  if (reducedMotionMql.matches) {
-    hasCountStarted.value = true
-    setFinalStatValues()
-    return
-  }
-
-  if (typeof IntersectionObserver === 'undefined' || !statsRef.value) {
-    startCountAnimation()
-    return
-  }
-
-  metricsObserver = new IntersectionObserver(
-    (entries) => {
-      const entry = entries[0]
-      if (entry && entry.isIntersecting) {
-        metricsObserver?.disconnect()
-        metricsObserver = null
-        startCountAnimation()
-      }
-    },
-    { threshold: 0.25 }
-  )
-  metricsObserver.observe(statsRef.value)
-})
-
-onBeforeUnmount(() => {
-  metricsObserver?.disconnect()
-  if (countRafId !== null) {
-    window.cancelAnimationFrame(countRafId)
-  }
-  reducedMotionMql?.removeEventListener('change', onReducedMotionChange)
-})
 </script>
 
 <template>
@@ -164,80 +40,32 @@ onBeforeUnmount(() => {
             />
           </figure>
 
-          <ul
-            ref="statsRef"
-            class="about-portrait-stats"
-            :aria-label="ABOUT_SECTION.portraitStatsLabel"
-            data-about-portrait-stats="true"
-          >
-            <li
-              v-for="stat in ABOUT_SECTION.portraitStats"
-              :key="stat.id"
-              class="portrait-stat"
-              :data-portrait-stat="stat.id"
-            >
-              <strong class="portrait-stat__value" :aria-label="`${stat.targetValue}${stat.prefixSuffixUnit} ${stat.label}`">
-                <template v-if="stat.id === 'community'">
-                  <span class="portrait-stat__num portrait-stat__num--comm">{{
-                    `${formatStatNumber(stat)}${stat.prefixSuffixUnit}`
-                  }}</span>
-                </template>
-                <template v-else>
-                  <span class="portrait-stat__num portrait-stat__num--exp">{{
-                    formatStatNumber(stat)
-                  }}</span><span class="portrait-stat__unit">{{ stat.prefixSuffixUnit }}</span>
-                </template>
-              </strong>
-              <span class="portrait-stat__label">{{ stat.label }}</span>
-            </li>
-          </ul>
+          <AboutPortraitStats :animated="true" />
         </div>
 
-        <!-- Cột phải: nhãn nhỏ, tiêu đề chính, giới thiệu ngắn, 4 badge và nút Chi tiết về tôi -->
+        <!-- Cột phải: đồng bộ nội dung & bố cục phần mở đầu từ /ve-khanh-ly/ -->
         <div class="about-band__content">
           <div class="about-band__header">
             <span class="about-band__rule" aria-hidden="true"></span>
-            <p class="about-band__eyebrow">{{ ABOUT_SECTION.eyebrow }}</p>
+            <p class="about-band__eyebrow">{{ ABOUT_PAGE_CONTENT.eyebrow }}</p>
             <h2 id="about-heading" class="about-band__title">
-              {{ ABOUT_SECTION.heading }}
+              {{ ABOUT_PAGE_CONTENT.fullName }}
             </h2>
+            <p class="about-band__role">{{ ABOUT_PAGE_CONTENT.roleLine }}</p>
+            <p class="about-band__badge-pill">{{ ABOUT_PAGE_CONTENT.badgeLine }}</p>
           </div>
 
-          <div class="about-band__story">
-            <p
-              v-for="paragraph in ABOUT_SECTION.paragraphs"
-              :key="paragraph.id"
-              class="about-band__body"
-            >
-              <template v-if="paragraph.segments && paragraph.segments.length > 0">
-                <template v-for="(segment, idx) in paragraph.segments" :key="`${paragraph.id}-${idx}`">
-                  <strong v-if="segment.strong" class="about-band__lead">{{ segment.text }}</strong>
-                  <template v-else>{{ segment.text }}</template>
-                </template>
-              </template>
-              <template v-else>
-                <strong v-if="paragraph.leadStrong" class="about-band__lead">{{
-                  paragraph.leadStrong
-                }}</strong>{{ paragraph.text }}
-              </template>
-            </p>
-          </div>
+          <p class="about-band__body">{{ ABOUT_PAGE_CONTENT.bioLead }}</p>
 
-          <ul class="about-band__badges" aria-label="Vai trò của Nguyễn Khánh Ly">
+          <ul class="about-intro-cards" data-home-about-cards="true">
             <li
-              v-for="badge in ABOUT_SECTION.badges"
-              :key="badge.id"
-              class="about-badge"
-              :data-about-badge="badge.id"
+              v-for="card in ABOUT_PAGE_CONTENT.introHighlights"
+              :key="card.id"
+              class="about-intro-card"
+              :data-home-about-card="card.id"
             >
-              <component
-                :is="BADGE_ICON_MAP[badge.icon]"
-                class="about-badge__icon"
-                :size="15"
-                :stroke-width="1.75"
-                aria-hidden="true"
-              />
-              <span class="about-badge__label">{{ badge.label }}</span>
+              <h3 class="about-intro-card__title">{{ card.title }}</h3>
+              <p class="about-intro-card__desc">{{ card.description }}</p>
             </li>
           </ul>
 
@@ -272,6 +100,7 @@ onBeforeUnmount(() => {
           :region-label="ABOUT_SECTION.achievementsAriaLabel"
           :loop-when-few="true"
           :compact="true"
+          :open-modal-on-select="true"
         />
       </div>
     </div>
@@ -334,74 +163,6 @@ onBeforeUnmount(() => {
   object-position: 50% 14%;
 }
 
-/* Hai ô số liệu đặt sát mép dưới ảnh chân dung (cách ~7px) */
-.about-portrait-stats {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4375rem;
-  align-items: stretch;
-}
-
-.portrait-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.125rem;
-  padding: 0.5625rem 0.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--color-card-blush-white);
-  border: 1px solid var(--color-card-border);
-  box-shadow: var(--edge-highlight);
-  min-width: 0;
-}
-
-.portrait-stat__value {
-  display: inline-flex;
-  align-items: baseline;
-  max-width: 100%;
-  font-family: var(--font-display);
-  font-size: clamp(1.0625rem, 0.7vw + 0.84rem, 1.25rem);
-  font-weight: 600;
-  font-variation-settings: 'opsz' 48, 'SOFT' 25;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--color-brand-given);
-  white-space: nowrap;
-}
-
-.portrait-stat__num {
-  display: inline-block;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Giữ chiều rộng chữ số ổn định khi đếm lên từ 0 để chữ bên cạnh không bị giật */
-.portrait-stat__num--exp {
-  min-width: 1.05ch;
-}
-
-.portrait-stat__num--comm {
-  min-width: 5.5ch;
-}
-
-.portrait-stat__unit {
-  white-space: pre;
-}
-
-.portrait-stat__label {
-  font-family: var(--font-body);
-  font-size: clamp(0.71875rem, 0.2vw + 0.68rem, 0.78125rem);
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--color-ink);
-  overflow-wrap: break-word;
-}
-
 .about-band__content {
   display: flex;
   flex-direction: column;
@@ -451,60 +212,81 @@ onBeforeUnmount(() => {
   overflow-wrap: break-word;
 }
 
-.about-band__story {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  min-width: 0;
+.about-band__role {
+  margin: 0.125rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 0.5vw + 0.925rem, 1.25rem);
+  font-weight: 500;
+  color: var(--color-brand-given);
+}
+
+.about-band__badge-pill {
+  margin: 0.25rem 0 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3125rem 0.875rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-powder-pink);
+  border: 1px solid var(--color-status-preview-border);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 .about-band__body {
   margin: 0;
   font-family: var(--font-body);
   font-size: clamp(0.96875rem, 0.25vw + 0.92rem, 1.0625rem);
-  line-height: 1.66;
+  line-height: 1.68;
   color: var(--color-ink-2);
+  max-width: 60ch;
   overflow-wrap: break-word;
 }
 
-.about-band__lead {
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.about-band__badges {
+.about-intro-cards {
   list-style: none;
-  margin: var(--space-3xs) 0 0;
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs);
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
 }
 
-.about-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.4375rem 0.78125rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
+.about-intro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9375rem;
+  border-radius: var(--radius-md);
+  background: var(--color-powder-pink);
   border: 1px solid var(--color-status-preview-border);
-  color: var(--color-ink);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
+  min-width: 0;
+}
+
+.about-intro-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.3;
-  white-space: nowrap;
+  color: var(--color-ink);
 }
 
-.about-badge__icon {
-  color: var(--color-brand-given);
-  flex-shrink: 0;
+.about-intro-card__desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-ink-2);
 }
 
 .about-band__actions {
   margin-top: var(--space-xs);
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .about-band__btn {
@@ -587,19 +369,15 @@ onBeforeUnmount(() => {
   .about-band__layout {
     grid-template-columns: minmax(19rem, 22.5rem) minmax(0, 1fr);
     gap: clamp(2.25rem, 4vw, 3.5rem);
-    align-items: center;
+    align-items: start;
   }
 
   .about-band__left {
     max-width: none;
   }
 
-  .about-band__badges {
-    flex-wrap: nowrap;
-  }
-
-  .about-band__actions {
-    align-self: flex-end;
+  .about-intro-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 </style>

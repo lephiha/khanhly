@@ -281,6 +281,8 @@ export interface AboutAchievementPhotoItem {
   id: string
   /** Chú thích ngắn hiển thị bên dưới ảnh trong dải ảnh thành tựu */
   title: string
+  /** Mô tả ngắn hiển thị trong modal chi tiết */
+  description?: string
   /** Ảnh thật cục bộ trong dự án (`null` khi đang chờ bổ sung ảnh đợt sau -> tự động ẩn) */
   imageSrc: string | null
   imageAlt: string
@@ -291,6 +293,7 @@ export interface AboutAchievementPhotoItem {
 
 export interface AboutPortraitStatItem {
   id: 'experience' | 'community'
+  icon: AboutHighlightIcon
   targetValue: number
   useThousandsSeparator?: boolean
   prefixSuffixUnit: string
@@ -346,13 +349,15 @@ export const ABOUT_SECTION = {
   portraitStats: [
     {
       id: 'experience',
+      icon: 'experience',
       targetValue: 5,
       useThousandsSeparator: false,
-      prefixSuffixUnit: ' năm',
+      prefixSuffixUnit: '+ năm',
       label: 'kinh nghiệm',
     },
     {
       id: 'community',
+      icon: 'community',
       targetValue: 5000,
       useThousandsSeparator: true,
       prefixSuffixUnit: '+',
@@ -369,6 +374,8 @@ export const ABOUT_SECTION = {
     {
       id: 'fitx-federation-award',
       title: 'Liên đoàn Thể dục Việt Nam vinh danh',
+      description:
+        'FitX được Liên đoàn Thể dục Việt Nam vinh danh tại sự kiện kỷ niệm 2 năm của FitX.',
       imageSrc: '/fitx/liendoan.png',
       imageAlt: 'Nguyễn Khánh Ly nhận hoa chúc mừng từ Liên đoàn Thể dục Việt Nam nhân dịp sinh nhật FitX 2 tuổi',
       imageWidth: 1368,
@@ -378,6 +385,8 @@ export const ABOUT_SECTION = {
     {
       id: 'fitx-2nd-birthday',
       title: 'Sinh nhật FitX 2 tuổi',
+      description:
+        'Dịp để đội ngũ hướng dẫn viên và học viên cùng nhìn lại hai năm xây dựng cộng đồng FitX.',
       imageSrc: '/fitx/sinhnhat2y.png',
       imageAlt: 'Tập thể huấn luyện viên và học viên chụp ảnh kỷ niệm sinh nhật FitX 2 tuổi',
       imageWidth: 1320,
@@ -387,6 +396,8 @@ export const ABOUT_SECTION = {
     {
       id: 'fitx-workshop',
       title: 'Workshop FitX',
+      description:
+        'Khánh Ly cùng đội ngũ FitX hướng dẫn người tham gia trải nghiệm các bài tập kháng lực kết hợp với âm nhạc.',
       imageSrc: talksWorkshopFitx,
       imageAlt:
         'Đông đảo học viên và đội ngũ huấn luyện viên FitX tại buổi workshop tập luyện nhóm',
@@ -397,6 +408,8 @@ export const ABOUT_SECTION = {
     {
       id: 'fitx-coach-training',
       title: 'Đào tạo HLV',
+      description:
+        'FitX Academy tổ chức các khóa đào tạo hướng dẫn viên GroupX và kháng lực. Chứng nhận đào tạo do FitX cấp.',
       imageSrc: '/fitx/hlv.png',
       imageAlt: 'Nguyễn Khánh Ly trực tiếp đứng lớp đào tạo đội ngũ huấn luyện viên FitX',
       imageWidth: 1366,
@@ -406,6 +419,8 @@ export const ABOUT_SECTION = {
     {
       id: 'nang-wellness-space',
       title: 'Chuỗi Nắng Wellness',
+      description:
+        'Mô hình không gian dưỡng sinh do Khánh Ly sáng lập, dành cho những ai muốn dành thời gian thư giãn và chăm sóc bản thân.',
       imageSrc: '/nangwellness/space.png',
       imageAlt:
         'Không gian chuỗi Nắng Wellness với logo Nắng Wellness bên trái và khu cabin dưỡng sinh',
@@ -433,7 +448,7 @@ export const ABOUT_PAGE_CONTENT = {
   roleLine: 'Nhà sáng lập FitX và Nắng Wellness',
   badgeLine: 'Doanh nhân · ThS. Dược sĩ · Cố vấn · Nhà đào tạo',
   bioLead:
-    'Từ nền tảng dược, tôi xây dựng mô hình chăm sóc sức khỏe, đào tạo hướng dẫn viên và cố vấn cho người muốn khởi nghiệp trong lĩnh vực này.',
+    'Từ nền tảng là một dược sĩ, tôi xây dựng mô hình chăm sóc sức khỏe, đào tạo hướng dẫn viên và cố vấn cho người muốn khởi nghiệp trong lĩnh vực này.',
   introHighlights: [
     {
       id: 'fitx-nang',
@@ -457,7 +472,7 @@ export const ABOUT_PAGE_CONTENT = {
     {
       id: 'experience',
       icon: 'experience',
-      value: '5 năm',
+      value: '5+ năm',
       label: 'kinh nghiệm',
     },
     {
