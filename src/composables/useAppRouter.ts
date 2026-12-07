@@ -16,7 +16,12 @@ import {
   NANG_WELLNESS_BOOKING_SECTION_ID,
 } from '../config/nangWellness'
 import { BLOG_BASE_PATH, findBlogPostMetaBySlug } from '../config/blogRoutes'
+import {
+  SUCCESS_STORIES_BASE_PATH,
+  findSuccessStoryMetaBySlug,
+} from '../config/successStoriesRoutes'
 import { ABOUT_BASE_PATH } from '../config/siteContent'
+import { buildOgImageUrl, buildSeoUrl } from '../config/siteSeo'
 import { syncContactIntentFromLocation } from './useContactNavigation'
 
 export type AppRoute =
@@ -32,6 +37,8 @@ export type AppRoute =
   | { name: 'nang-wellness' }
   | { name: 'blog' }
   | { name: 'blog-detail'; slug: string }
+  | { name: 'success-stories' }
+  | { name: 'success-story-detail'; slug: string }
 
 function isLegacyNangBookingPath(pathname: string): boolean {
   return (pathname.replace(/\/+$/, '') || '/') === '/nang-wellness/dat-lich'
@@ -63,6 +70,16 @@ function parsePathname(pathname: string): AppRoute {
   if (clean === '/nang-wellness/dat-lich' || clean === '/nang-wellness') {
     return { name: 'nang-wellness' }
   }
+  if (clean === '/cau-chuyen-thanh-cong') {
+    return { name: 'success-stories' }
+  }
+  const storyDetailMatch = clean.match(/^\/cau-chuyen-thanh-cong\/([^/]+)$/)
+  if (storyDetailMatch?.[1]) {
+    return {
+      name: 'success-story-detail',
+      slug: decodeURIComponent(storyDetailMatch[1]),
+    }
+  }
   if (clean === '/blog') {
     return { name: 'blog' }
   }
@@ -86,59 +103,161 @@ function parsePathname(pathname: string): AppRoute {
   return { name: 'home' }
 }
 
+function setRouteHeadMeta(title: string, description: string, canonicalPath: string) {
+  if (typeof document === 'undefined') return
+  const canonicalUrl = buildSeoUrl(canonicalPath)
+  const ogImageUrl = buildOgImageUrl()
+
+  document.title = title
+
+  const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+  if (descEl) descEl.content = description
+
+  const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  if (canonicalEl) canonicalEl.href = canonicalUrl
+
+  const ogUrlEl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]')
+  if (ogUrlEl) ogUrlEl.content = canonicalUrl
+
+  const ogTitleEl = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')
+  if (ogTitleEl) ogTitleEl.content = title
+
+  const ogDescEl = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
+  if (ogDescEl) ogDescEl.content = description
+
+  const ogImageEl = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')
+  if (ogImageEl) ogImageEl.content = ogImageUrl
+
+  const twTitleEl = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]')
+  if (twTitleEl) twTitleEl.content = title
+
+  const twDescEl = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]')
+  if (twDescEl) twDescEl.content = description
+
+  const twImageEl = document.querySelector<HTMLMetaElement>('meta[name="twitter:image"]')
+  if (twImageEl) twImageEl.content = ogImageUrl
+}
+
 function updateDocumentTitleForRoute(route: AppRoute) {
   if (typeof document === 'undefined') return
   if (route.name === 'home') {
-    document.title = 'Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Nguyễn Khánh Ly | Nhà sáng lập FitX và Nắng Wellness',
+      'Website của Nguyễn Khánh Ly, nhà sáng lập FitX và Nắng Wellness. Khám phá nội dung về chăm sóc sức khỏe chủ động, đào tạo và cố vấn khởi nghiệp.',
+      '/'
+    )
     return
   }
   if (route.name === 'about') {
-    document.title = 'Về Khánh Ly — Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Về Nguyễn Khánh Ly | FitX và Nắng Wellness',
+      'Nguyễn Khánh Ly — Nhà sáng lập FitX và Nắng Wellness. Doanh nhân, ThS. Dược sĩ, cố vấn và nhà đào tạo về chăm sóc sức khỏe chủ động và khởi nghiệp.',
+      '/ve-khanh-ly/'
+    )
     return
   }
   if (route.name === 'video-series') {
-    document.title = 'Video Series — Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Video Series — Nguyễn Khánh Ly',
+      'Video từ Khánh Ly về sức khỏe chủ động, kinh doanh và khởi nghiệp.',
+      '/video-series/'
+    )
     return
   }
   if (route.name === 'inspire-wealth') {
-    document.title = 'Inspire Wealth — Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Inspire Wealth — Nguyễn Khánh Ly',
+      'Kinh doanh và khởi nghiệp trong lĩnh vực sức khỏe cùng Nguyễn Khánh Ly — Học kinh doanh online, FitX và Nắng Wellness.',
+      '/inspire-wealth/'
+    )
     return
   }
   if (route.name === 'inspire-wealth-fitx') {
-    document.title = 'FitX — Inspire Wealth | Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'FitX — Inspire Wealth | Nguyễn Khánh Ly',
+      'Tìm hiểu mô hình tập kháng lực theo nhạc cùng FitX, các môn tập, khóa đào tạo HLV K1–K12 và hệ thống 50+ cơ sở.',
+      '/inspire-wealth/fitx/'
+    )
     return
   }
   if (route.name === 'inspire-wealth-nang') {
-    document.title = 'Mô hình Nắng Wellness — Inspire Wealth | Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Mô hình Nắng Wellness — Inspire Wealth | Nguyễn Khánh Ly',
+      'Tìm hiểu mô hình không gian dưỡng sinh Nắng Wellness và cơ hội hợp tác cùng Khánh Ly.',
+      '/inspire-wealth/nang-wellness/'
+    )
     return
   }
   if (route.name === 'inspire-wealth-business') {
-    document.title = 'Học kinh doanh online — Inspire Wealth | Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Học kinh doanh online — Inspire Wealth | Nguyễn Khánh Ly',
+      'Bắt đầu kinh doanh trong lĩnh vực sức khỏe cùng Nguyễn Khánh Ly: xác định khách hàng, xây dựng dịch vụ đầu tiên và thử ý tưởng.',
+      '/inspire-wealth/hoc-kinh-doanh-online/'
+    )
     return
   }
   if (route.name === 'nang-wellness') {
-    document.title = 'Nắng Wellness — Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Nắng Wellness — Nguyễn Khánh Ly',
+      'Nắng Wellness — Gieo nắng lành, chạm yêu thương. Không gian dưỡng sinh chủ động và đặt lịch trải nghiệm tại Hà Đông, Hà Nội.',
+      '/nang-wellness/'
+    )
     return
   }
   if (route.name === 'inspire-wellness') {
-    document.title = 'Inspire Wellness — Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Inspire Wellness — Nguyễn Khánh Ly',
+      'Tư vấn dinh dưỡng và chăm sóc sức khỏe 1:1 cùng Nguyễn Khánh Ly — các gói chăm sóc 7 ngày, 21 ngày và 90 ngày.',
+      '/inspire-wellness/'
+    )
+    return
+  }
+  if (route.name === 'success-stories') {
+    setRouteHeadMeta(
+      'Câu chuyện thành công — Nguyễn Khánh Ly',
+      'Những câu chuyện của học viên và thành viên đã đồng hành cùng Khánh Ly, từ lớp tập và khóa đào tạo đến những sự kiện của cộng đồng.',
+      '/cau-chuyen-thanh-cong/'
+    )
+    return
+  }
+  if (route.name === 'success-story-detail') {
+    const story = findSuccessStoryMetaBySlug(route.slug)
+    setRouteHeadMeta(
+      story ? `${story.name} — Câu chuyện thành công | Nguyễn Khánh Ly` : 'Câu chuyện thành công — Nguyễn Khánh Ly',
+      story
+        ? story.summary
+        : 'Những câu chuyện của học viên và thành viên đã đồng hành cùng Khánh Ly, từ lớp tập và khóa đào tạo đến những sự kiện của cộng đồng.',
+      story ? `/cau-chuyen-thanh-cong/${story.slug}/` : '/cau-chuyen-thanh-cong/'
+    )
     return
   }
   if (route.name === 'blog') {
-    document.title = 'Blog — Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      'Blog — Nguyễn Khánh Ly',
+      'Bài viết chia sẻ từ Nguyễn Khánh Ly về phát triển bản thân, chăm sóc sức khỏe chủ động và hành trình khởi nghiệp.',
+      '/blog/'
+    )
     return
   }
   if (route.name === 'blog-detail') {
     const post = findBlogPostMetaBySlug(route.slug)
-    document.title = post
-      ? `${post.title} — Blog | Nguyễn Khánh Ly`
-      : 'Blog — Nguyễn Khánh Ly'
+    setRouteHeadMeta(
+      post ? `${post.title} — Blog | Nguyễn Khánh Ly` : 'Blog — Nguyễn Khánh Ly',
+      post
+        ? post.excerpt
+        : 'Bài viết chia sẻ từ Nguyễn Khánh Ly về phát triển bản thân, chăm sóc sức khỏe chủ động và hành trình khởi nghiệp.',
+      post ? `/blog/${post.slug}/` : '/blog/'
+    )
     return
   }
   const ep = findInspireWellnessEpisodeBySlug(route.slug)
-  document.title = ep
-    ? `${ep.title} — Video Series | Nguyễn Khánh Ly`
-    : 'Video Series — Nguyễn Khánh Ly'
+  setRouteHeadMeta(
+    ep ? `${ep.title} — Video Series | Nguyễn Khánh Ly` : 'Video Series — Nguyễn Khánh Ly',
+    ep
+      ? `${ep.title} — Video Series cùng Nguyễn Khánh Ly.`
+      : 'Video từ Khánh Ly về sức khỏe chủ động, kinh doanh và khởi nghiệp.',
+    ep ? `/inspire-wellness/${ep.slug}/` : '/video-series/'
+  )
 }
 
 const currentRouteState = ref<AppRoute>(
@@ -224,12 +343,16 @@ export async function navigateApp(href: string, event?: MouseEvent): Promise<voi
                   : nextRoute.name === 'nang-wellness'
                     ? NANG_WELLNESS_BASE_PATH
                     : nextRoute.name === 'blog'
-              ? BLOG_BASE_PATH
-              : nextRoute.name === 'blog-detail'
-                ? `${BLOG_BASE_PATH}${nextRoute.slug}/`
-                : nextRoute.name === 'inspire-wellness'
-                  ? INSPIRE_WELLNESS_BASE_PATH
-                  : `${INSPIRE_WELLNESS_BASE_PATH}${nextRoute.slug}/`
+                      ? BLOG_BASE_PATH
+                      : nextRoute.name === 'blog-detail'
+                        ? `${BLOG_BASE_PATH}${nextRoute.slug}/`
+                        : nextRoute.name === 'success-stories'
+                          ? SUCCESS_STORIES_BASE_PATH
+                          : nextRoute.name === 'success-story-detail'
+                            ? `${SUCCESS_STORIES_BASE_PATH}${nextRoute.slug}/`
+                            : nextRoute.name === 'inspire-wellness'
+                              ? INSPIRE_WELLNESS_BASE_PATH
+                              : `${INSPIRE_WELLNESS_BASE_PATH}${nextRoute.slug}/`
 
   const nextFullUrl = `${normalizedPathname}${targetHash}`
   const currentFullUrl = `${window.location.pathname}${window.location.hash}`

@@ -316,7 +316,7 @@ import AboutPortraitStats from './AboutPortraitStats.vue'
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  max-width: 25rem;
+  max-width: 26.5rem;
   width: 100%;
   margin-inline: auto;
 }
@@ -338,54 +338,6 @@ import AboutPortraitStats from './AboutPortraitStats.vue'
   height: 100%;
   object-fit: cover;
   object-position: 50% 18%;
-}
-
-.about-stats {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-xs);
-}
-
-.about-stat-box {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: 0.6875rem 0.875rem;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-white);
-  border: 1px solid var(--color-card-border);
-  box-shadow: var(--shadow-whisper), var(--edge-highlight);
-  min-width: 0;
-}
-
-.about-stat-box__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-soft);
-  border: 1px solid var(--color-status-preview-border);
-  color: var(--color-brand-given);
-  flex-shrink: 0;
-}
-
-.about-stat-box__text {
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  line-height: 1.35;
-  color: var(--color-ink-2);
-}
-
-.about-stat-box__value {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-ink);
 }
 
 .about-intro__body {
@@ -461,8 +413,8 @@ import AboutPortraitStats from './AboutPortraitStats.vue'
 .about-intro-card {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.75rem 0.9375rem;
+  gap: 0.3125rem;
+  padding: 0.875rem 1.125rem;
   border-radius: var(--radius-md);
   background: var(--color-powder-pink);
   border: 1px solid var(--color-status-preview-border);
@@ -472,7 +424,7 @@ import AboutPortraitStats from './AboutPortraitStats.vue'
 .about-intro-card__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.3;
   color: var(--color-ink);
@@ -481,8 +433,8 @@ import AboutPortraitStats from './AboutPortraitStats.vue'
 .about-intro-card__desc {
   margin: 0;
   font-family: var(--font-body);
-  font-size: var(--text-xs);
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: 1.62;
   color: var(--color-ink-2);
 }
 
@@ -765,16 +717,12 @@ import AboutPortraitStats from './AboutPortraitStats.vue'
 
 @media (min-width: 56rem) {
   .about-intro {
-    grid-template-columns: minmax(0, 21.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(22rem, 26rem) minmax(0, 1fr);
     align-items: start;
   }
 
   .about-intro__left {
     margin-inline: 0;
-  }
-
-  .about-intro-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

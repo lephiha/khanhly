@@ -1,5 +1,4 @@
 import fitxWorkshopPhoto from '../assets/images/talks-workshop-fitx.jpg'
-import talksDinhDuongPhoto from '../assets/images/talks-dinh-duong-suc-khoe.jpg'
 import talksChamSocPhoto from '../assets/images/talks-cham-soc-suc-khoe.jpg'
 import talksCoVanPhoto from '../assets/images/talks-co-van-khoi-nghiep.jpg'
 import event01 from '../assets/images/event-placeholder-01.jpg'
@@ -146,23 +145,24 @@ export const FITX_PAGE_CONTENT = {
         imageHeight: 900,
       },
       {
-        id: 'yoga-zumba',
-        name: 'Yoga Flow & Zumba / Dance',
+        id: 'aerobic',
+        name: 'Aerobic',
         description:
-          'Tăng độ dẻo dai, cân bằng cơ thể hoặc nhảy theo nhạc giải phóng năng lượng.',
-        status: 'Đang cập nhật lịch mở lớp',
-        imageSrc: talksDinhDuongPhoto,
-        imageAlt: 'Không gian rèn luyện thể chất và tinh thần',
-        imageWidth: 609,
-        imageHeight: 913,
-        imageObjectPosition: '50% 24%',
+          'Tập theo nhạc với các tổ hợp bước chân và động tác toàn thân. Hướng dẫn viên chỉ từng động tác trước khi ghép thành bài.',
+        status: 'Đang mở lớp',
+        imageSrc: fitxWorkshopPhoto,
+        imageAlt:
+          'Lớp tập nhóm FitX với học viên và hướng dẫn viên thực hành bài tập theo nhạc',
+        imageWidth: 1024,
+        imageHeight: 683,
+        imageObjectPosition: '50% 48%',
       },
     ] as readonly FitxProgramItem[],
   },
   trainings: {
     id: 'dao-tao',
     eyebrow: 'ĐÀO TẠO HƯỚNG DẪN VIÊN',
-    heading: 'Hành trình các khóa đào tạo HLV K1–K11',
+    heading: 'Đào tạo & hoạt động FitX',
     intro:
       'Các khóa K1–K11 thuộc chương trình đào tạo hướng dẫn viên GroupX và kháng lực của FitX Academy. Chứng nhận đào tạo do FitX cấp.',
     items: [
@@ -178,6 +178,20 @@ export const FITX_PAGE_CONTENT = {
         imageWidth: 1366,
         imageHeight: 2048,
         imageObjectPosition: '50% 28%',
+      },
+      {
+        id: 'fitx-workshop',
+        batchLabel: 'Workshop',
+        title: 'Workshop FitX',
+        status: 'Đã tổ chức',
+        summary:
+          'Dịp để hướng dẫn viên và học viên cùng thực hành các bài tập kháng lực theo nhạc và trao đổi kinh nghiệm tập luyện.',
+        imageSrc: fitxWorkshopPhoto,
+        imageAlt:
+          'Đông đảo học viên và đội ngũ huấn luyện viên FitX tại buổi workshop tập luyện nhóm',
+        imageWidth: 1024,
+        imageHeight: 683,
+        imageObjectPosition: '50% 48%',
       },
       {
         id: 'federation-honor',
@@ -214,9 +228,6 @@ export const FITX_PAGE_CONTENT = {
     eyebrow: 'ĐỘI NGŨ HƯỚNG DẪN VIÊN',
     heading: 'Câu chuyện hướng dẫn viên FitX',
     allCoachesLabel: 'Xem toàn bộ hướng dẫn viên',
-    allCoachesUrl: 'https://fitx.vn/coaches',
-    rosterNote:
-      'Trên fitx.vn/coaches hiện giới thiệu mạng lưới hướng dẫn viên tại Bắc – Trung – Nam như Nguyễn Thị Thanh Bình, Linh Sơn, Nguyễn Tiến Thành, Chu Thị Huyền, Hà Ngọc Duy… Hồ sơ chi tiết từng HLV đang được tiếp tục bổ sung.',
     items: [
       {
         id: 'nguyen-khanh-ly',

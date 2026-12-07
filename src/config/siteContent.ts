@@ -23,6 +23,7 @@ import {
 import { INSPIRE_WEALTH_BASE_PATH, INSPIRE_WEALTH_FITX_PATH } from './inspireWealth'
 import { NANG_WELLNESS_BASE_PATH } from './nangWellness'
 import { BLOG_BASE_PATH } from './blogRoutes'
+import { SUCCESS_STORIES_BASE_PATH } from './successStoriesRoutes'
 
 export interface NavDestination {
   id: string
@@ -186,6 +187,11 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     href: INSPIRE_WEALTH_BASE_PATH,
   },
   {
+    id: 'success-stories',
+    label: 'Câu chuyện thành công',
+    href: SUCCESS_STORIES_BASE_PATH,
+  },
+  {
     id: 'blog',
     label: 'Blog',
     href: BLOG_BASE_PATH,
@@ -291,13 +297,16 @@ export interface AboutAchievementPhotoItem {
   imageObjectPosition?: string
 }
 
+export type AboutHighlightIcon = 'experience' | 'community' | 'stories'
+
 export interface AboutPortraitStatItem {
-  id: 'experience' | 'community'
+  id: 'experience' | 'community' | 'stories'
   icon: AboutHighlightIcon
   targetValue: number
   useThousandsSeparator?: boolean
   prefixSuffixUnit: string
   label: string
+  href?: string
 }
 
 export const ABOUT_SECTION = {
@@ -362,6 +371,15 @@ export const ABOUT_SECTION = {
       useThousandsSeparator: true,
       prefixSuffixUnit: '+',
       label: 'người đã được đồng hành',
+    },
+    {
+      id: 'stories',
+      icon: 'stories',
+      targetValue: 200,
+      useThousandsSeparator: false,
+      prefixSuffixUnit: '+',
+      label: 'học viên thành công',
+      href: SUCCESS_STORIES_BASE_PATH,
     },
   ] as readonly AboutPortraitStatItem[],
   /**
@@ -431,8 +449,6 @@ export const ABOUT_SECTION = {
   ] as readonly AboutAchievementPhotoItem[],
 } as const
 
-export type AboutHighlightIcon = 'experience' | 'community'
-
 export interface AboutHighlightItem {
   id: string
   icon: AboutHighlightIcon
@@ -447,23 +463,34 @@ export const ABOUT_PAGE_CONTENT = {
   fullName: 'Nguyễn Khánh Ly',
   roleLine: 'Nhà sáng lập FitX và Nắng Wellness',
   badgeLine: 'Doanh nhân · ThS. Dược sĩ · Cố vấn · Nhà đào tạo',
+  homeBioLead:
+    'Qua công việc dược sĩ và những buổi đứng lớp, tôi nhận ra nhiều người muốn chăm sóc sức khỏe nhưng khó duy trì giữa nhịp sống bận rộn. Từ đó, tôi xây dựng các mô hình và chương trình:',
   bioLead:
-    'Từ nền tảng là một dược sĩ, tôi xây dựng mô hình chăm sóc sức khỏe, đào tạo hướng dẫn viên và cố vấn cho người muốn khởi nghiệp trong lĩnh vực này.',
+    'Qua công việc dược sĩ và những buổi đứng lớp, tôi nhận ra nhiều người muốn chăm sóc sức khỏe nhưng khó duy trì giữa lịch sống bận rộn.',
   introHighlights: [
     {
       id: 'fitx-nang',
-      title: 'Xây dựng FitX & Nắng Wellness',
-      description: 'Phát triển mô hình tập kháng lực theo nhạc và không gian dưỡng sinh.',
+      homeTitle: 'Xây dựng FitX & Nắng Wellness',
+      title: 'FitX & Nắng Wellness',
+      homeDescription: 'Phát triển mô hình tập kháng lực theo nhạc và không gian dưỡng sinh.',
+      description:
+        'Tôi xây dựng FitX để mọi người có nơi tập luyện cùng nhau và Nắng Wellness để người bận rộn có chỗ thư giãn, chăm sóc bản thân.',
     },
     {
       id: 'inspire-wellness',
+      homeTitle: 'Inspire Wellness',
       title: 'Inspire Wellness',
-      description: 'Chia sẻ kiến thức dinh dưỡng và tư vấn sức khỏe 1:1.',
+      homeDescription: 'Chia sẻ kiến thức dinh dưỡng và tư vấn sức khỏe 1:1.',
+      description:
+        'Tôi chia sẻ kiến thức dinh dưỡng và tư vấn 1:1 để mỗi người tìm được cách ăn uống phù hợp với sinh hoạt hằng ngày.',
     },
     {
       id: 'inspire-wealth',
+      homeTitle: 'Inspire Wealth',
       title: 'Inspire Wealth',
-      description: 'Đào tạo và cố vấn khởi nghiệp trong lĩnh vực sức khỏe.',
+      homeDescription: 'Đào tạo và cố vấn khởi nghiệp trong lĩnh vực sức khỏe.',
+      description:
+        'Tôi dùng kinh nghiệm xây dựng FitX và Nắng Wellness để cố vấn cho người muốn khởi nghiệp trong lĩnh vực sức khỏe.',
     },
   ],
   portraitAlt: ABOUT_SECTION.portraitAlt,

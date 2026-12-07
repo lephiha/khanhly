@@ -55,7 +55,7 @@ const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
             <p class="about-band__badge-pill">{{ ABOUT_PAGE_CONTENT.badgeLine }}</p>
           </div>
 
-          <p class="about-band__body">{{ ABOUT_PAGE_CONTENT.bioLead }}</p>
+          <p class="about-band__body">{{ ABOUT_PAGE_CONTENT.homeBioLead }}</p>
 
           <ul class="about-intro-cards" data-home-about-cards="true">
             <li
@@ -64,8 +64,8 @@ const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
               class="about-intro-card"
               :data-home-about-card="card.id"
             >
-              <h3 class="about-intro-card__title">{{ card.title }}</h3>
-              <p class="about-intro-card__desc">{{ card.description }}</p>
+              <h3 class="about-intro-card__title">{{ card.homeTitle }}</h3>
+              <p class="about-intro-card__desc">{{ card.homeDescription }}</p>
             </li>
           </ul>
 
@@ -257,8 +257,8 @@ const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
 .about-intro-card {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.75rem 0.9375rem;
+  gap: 0.3125rem;
+  padding: 0.875rem 1.125rem;
   border-radius: var(--radius-md);
   background: var(--color-powder-pink);
   border: 1px solid var(--color-status-preview-border);
@@ -268,7 +268,7 @@ const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
 .about-intro-card__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.3;
   color: var(--color-ink);
@@ -277,8 +277,8 @@ const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
 .about-intro-card__desc {
   margin: 0;
   font-family: var(--font-body);
-  font-size: var(--text-xs);
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: 1.62;
   color: var(--color-ink-2);
 }
 
@@ -367,8 +367,8 @@ const visibleAchievements = computed<MarqueePhotoItem[]>(() =>
 
 @media (min-width: 54rem) {
   .about-band__layout {
-    grid-template-columns: minmax(19rem, 22.5rem) minmax(0, 1fr);
-    gap: clamp(2.25rem, 4vw, 3.5rem);
+    grid-template-columns: minmax(22rem, 26rem) minmax(0, 1fr);
+    gap: clamp(2rem, 3.5vw, 3rem);
     align-items: start;
   }
 

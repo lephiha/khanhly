@@ -38,6 +38,12 @@ function isNavItemActive(item: NavDestination): boolean {
   if (currentRoute.value.name === 'inspire-wealth') {
     return item.id === 'inspire-wealth'
   }
+  if (
+    currentRoute.value.name === 'success-stories' ||
+    currentRoute.value.name === 'success-story-detail'
+  ) {
+    return item.id === 'success-stories'
+  }
   if (currentRoute.value.name === 'blog' || currentRoute.value.name === 'blog-detail') {
     return item.id === 'blog'
   }

@@ -4,6 +4,7 @@ import type { ContactTopicId } from '../config/contactForm'
 import { FITX_PAGE_CONTENT } from '../config/inspireWealthPages'
 import { navigateApp } from '../composables/useAppRouter'
 import { openContactModal } from '../composables/useContactNavigation'
+import FitxCoachStoriesSection from './FitxCoachStoriesSection.vue'
 
 function scrollToSection(id: string, event: MouseEvent) {
   event.preventDefault()
@@ -204,7 +205,7 @@ function handleOpenModal(
           </div>
         </header>
 
-        <div class="fitx-two-grid">
+        <div class="fitx-programs-grid" data-fitx-trainings-grid="true">
           <article
             v-for="item in FITX_PAGE_CONTENT.trainings.items"
             :key="item.id"
@@ -338,33 +339,7 @@ function handleOpenModal(
           </a>
         </header>
 
-        <div class="fitx-two-grid">
-          <article
-            v-for="coach in FITX_PAGE_CONTENT.coaches.items"
-            :key="coach.id"
-            class="fitx-coach-card"
-            :data-fitx-coach="coach.id"
-          >
-            <figure class="fitx-coach-card__media">
-              <img
-                class="fitx-coach-card__img"
-                :src="coach.imageSrc"
-                :alt="coach.imageAlt"
-                :width="coach.imageWidth"
-                :height="coach.imageHeight"
-                :style="{ objectPosition: coach.imageObjectPosition ?? '50% 20%' }"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <div class="fitx-coach-card__body">
-              <h3 class="fitx-coach-card__name">{{ coach.name }}</h3>
-              <p class="fitx-coach-card__role">{{ coach.role }}</p>
-              <p class="fitx-coach-card__meta"><strong>Bộ môn:</strong> {{ coach.disciplines }}</p>
-              <p class="fitx-coach-card__meta"><strong>Cột mốc:</strong> {{ coach.milestone }}</p>
-            </div>
-          </article>
-        </div>
+        <FitxCoachStoriesSection />
       </div>
     </section>
 

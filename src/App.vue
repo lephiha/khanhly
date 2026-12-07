@@ -13,6 +13,8 @@ import NangWellnessView from './components/NangWellnessView.vue'
 import AboutDetailView from './components/AboutDetailView.vue'
 import BlogListView from './components/BlogListView.vue'
 import BlogDetailView from './components/BlogDetailView.vue'
+import SuccessStoriesListView from './components/SuccessStoriesListView.vue'
+import SuccessStoryDetailView from './components/SuccessStoryDetailView.vue'
 import ContactModal from './components/ContactModal.vue'
 import FloatingContactDock from './components/FloatingContactDock.vue'
 import { useAppRouter } from './composables/useAppRouter'
@@ -39,6 +41,11 @@ const { currentRoute } = useAppRouter()
   <BlogListView v-else-if="currentRoute.name === 'blog'" />
   <BlogDetailView
     v-else-if="currentRoute.name === 'blog-detail'"
+    :slug="currentRoute.slug"
+  />
+  <SuccessStoriesListView v-else-if="currentRoute.name === 'success-stories'" />
+  <SuccessStoryDetailView
+    v-else-if="currentRoute.name === 'success-story-detail'"
     :slug="currentRoute.slug"
   />
   <HomeView v-else />
