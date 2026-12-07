@@ -324,19 +324,7 @@ function handleOpenModal(
             <h2 id="fitx-coaches-heading" class="fitx-title">
               {{ FITX_PAGE_CONTENT.coaches.heading }}
             </h2>
-            <p class="fitx-intro">{{ FITX_PAGE_CONTENT.coaches.rosterNote }}</p>
           </div>
-
-          <a
-            class="fitx-ext-link"
-            :href="FITX_PAGE_CONTENT.coaches.allCoachesUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-fitx-coaches-link="true"
-          >
-            <span>{{ FITX_PAGE_CONTENT.coaches.allCoachesLabel }}</span>
-            <ArrowUpRight :size="15" :stroke-width="2" aria-hidden="true" />
-          </a>
         </header>
 
         <FitxCoachStoriesSection />
